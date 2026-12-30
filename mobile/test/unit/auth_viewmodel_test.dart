@@ -1,0 +1,77 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:roadmap/features/auth/models/user_profile.dart';
+import 'package:roadmap/features/auth/repositories/stub_auth_repository.dart';
+import 'package:roadmap/features/auth/viewmodels/auth_viewmodel.dart';
+
+void main() {
+  group('AuthViewModel Tests', () {
+    late StubAuthRepository stubRepo;
+    late AuthViewModel viewModel;
+
+    setUp(() {
+      stubRepo = StubAuthRepository();
+      viewModel = AuthViewModel(stubRepo);
+    });
+
+    test('initial status is AuthStatus.initial', () {
+      expect(viewModel.status, AuthStatus.initial);
+      expect(viewModel.currentUser, isNull);
+    });
+
+    test(
+      'checkAuthState sets status to unauthenticated when no user present',
+      () async {
+        await viewModel.checkAuthState();
+        expect(viewModel.status, AuthStatus.unauthenticated);
+        expect(viewModel.currentUser, isNull);
+      },
+    );
+
+    test(
+      'checkAuthState sets status to authenticated when user present',
+      () async {
+        stubRepo.setStubUser(
+          const UserProfile(
+            id: 1,
+            displayName: 'Test User',
+            email: 'test@example.com',
+            level: 'A1',
+            dailyGoalMinutes: 15,
+          ),
+        );
+
+        await viewModel.checkAuthState();
+        expect(viewModel.status, AuthStatus.authenticated);
+        expect(viewModel.currentUser?.displayName, 'Test User');
+      },
+    );
+
+    test('syncProfile updates user state to authenticated', () async {
+      await viewModel.syncProfile();
+      expect(viewModel.status, AuthStatus.authenticated);
+      expect(viewModel.currentUser, isNotNull);
+      expect(viewModel.currentUser?.displayName, contains('Học viên'));
+    });
+
+    test('updateLearningProfile updates user level', () async {
+      await viewModel.syncProfile();
+      await viewModel.updateLearningProfile(
+        level: 'B1',
+        source: 'PLACEMENT',
+        dailyGoalMinutes: 30,
+      );
+
+      expect(viewModel.currentUser?.level, 'B1');
+      expect(viewModel.currentUser?.dailyGoalMinutes, 30);
+    });
+
+    test('signOut resets user state to unauthenticated', () async {
+      await viewModel.syncProfile();
+      expect(viewModel.isAuthenticated, isTrue);
+
+      await viewModel.signOut();
+      expect(viewModel.status, AuthStatus.unauthenticated);
+      expect(viewModel.currentUser, isNull);
+    });
+  });
+}
