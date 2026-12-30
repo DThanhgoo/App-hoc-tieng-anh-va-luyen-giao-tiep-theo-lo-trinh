@@ -1,0 +1,13 @@
+.idea/
+*.iml
+.dart_tool/
+build/
+target/
+.gradle/
+local.properties
+.env
+!.env.example
+service-account*.json
+key.properties
+*.jks
+*.keystore

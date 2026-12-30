@@ -1,0 +1,50 @@
+﻿Task ID,Summary,Assignee Name,Priority,Issue Type,Acceptance Criteria,Dependencies,Status
+BE-01,Khởi tạo Spring Boot/Maven,Tấn Phát,P0,Task,"Wrapper, Java/Spring version, /api/v1/health 200, env config, build/test chạy.",Docs approved,To Do
+BE-02,MySQL schema + seed,Tấn Phát,P0,Task,"Schema/seed theo DATABASE.md, A1–B1 mỗi level 2 bài, 20 placement, 3 scenarios, validate schema.",BE-01,To Do
+BE-03,Firebase Admin & security,Tấn Phát,P0,Task,"Verify ID token, auth 401/403 đúng, profile ownership; không commit service account.",BE-01,To Do
+BE-04,API hồ sơ người dùng,Tấn Phát,P0,Task,"/me/sync upsert, GET/PATCH /me, không nhận UID client, persist.","BE-02, BE-03",To Do
+BE-05,Placement và chọn trình độ,Tấn Phát,P0,Task,GET questions không lộ đáp án; POST attempts server chấm; PUT learning-profile; validation.,"BE-02, BE-04",To Do
+BE-06,Roadmap và bài học,Tấn Phát,P0,Task,"API roadmap/lesson theo level, dữ liệu seed, check locked; quiz/listening question endpoints.","BE-02, BE-05",To Do
+BE-07,Quiz và luyện nghe attempts,Tấn Phát,P0,Task,"Chấm trên server, lưu attempts, DTO khớp contract, không tin điểm client.",BE-06,To Do
+BE-08,Progress và unlock,Tấn Phát,P0,Task,"Transaction pass >=70%, retake không giảm, next lesson mở, /me/progress đúng.",BE-07,To Do
+BE-09,Hội thoại kịch bản,Tấn Phát,P0,Task,"List/detail scenarios, complete idempotent, data đúng level.","BE-02, BE-04",To Do
+BE-10,AI hội thoại,Tấn Phát,P0,Task,"Provider thật qua server, session/message ownership, timeout/error, clientMessageId, không lộ key.","BE-04, AI key",To Do
+BE-11,Swagger & API tests,Tấn Phát,P0,Task,"Swagger khớp baseline, smoke/negative tests, Maven test pass; ghi blocker.",BE-01..10,To Do
+BE-12,Sổ tay từ vựng,Tấn Phát,P1,Task,"Save/remove/list theo user, unique, persist.",BE-06,To Do
+BE-13,Streak & leaderboard,Tấn Phát,P1,Task,"Tính điểm/ngày server, quy tắc timezone/rank rõ, không lộ email.",BE-08,To Do
+BE-14,FCM,Tấn Phát,P1,Task,"Device token CRUD auth, test gửi nhắc học opt-in, không commit key.",BE-03,To Do
+BE-15,AI sửa ngữ pháp,Tấn Phát,P1,Task,"Feedback original/corrected/explanation, ownership, upstream errors.",BE-10,To Do
+FE-01,Khởi tạo Flutter Android,Nguyễn Doãn Thành,P0,Task,"Flutter stable pinned, Android target duy nhất, emulator/device chạy starter, lockfile commit.",Docs approved,To Do
+FE-02,MVVM + feature-first skeleton,Nguyễn Doãn Thành,P0,Task,"Core/feature directories, app entry, 1 MaterialApp, no duplicated skeleton.",FE-01,To Do
+FE-03,Theme và shared widgets,Nguyễn Doãn Thành,P0,Task,"Theme Material 3, error/loading/empty widgets, UI guideline, mobile không overflow.",FE-02,To Do
+FE-04,Navigation và auth gate,Nguyễn Doãn Thành,P0,Task,"Navigator routes, shared args, signed-out/level selection redirects; module export hooks.",FE-02,To Do
+FE-05,Dio + Provider core,Nguyễn Doãn Thành,P0,Task,"Base URL config, auth token interceptor, typed errors, mock explicit, provider registration.","FE-02, API contract",To Do
+FE-06,Firebase cấu hình Auth,Nguyễn Doãn Thành,P0,Task,"Android app config được duyệt, SDK init, Firebase auth state, kiểm thử thật có project.","FE-01, Firebase project",To Do
+FE-07,"Đăng ký, đăng nhập, reset",Nguyễn Doãn Thành,P0,Task,"Email/password thật, validate, logout, reset; sync /me.","FE-05, FE-06, BE-04",To Do
+FE-08,Home,Nguyễn Doãn Thành,P0,Task,"Home có route học/giao tiếp/progress, loading/error, không tạo dữ liệu fake ngầm.","FE-03, FE-04, BE-08",To Do
+FE-09,Hồ sơ cá nhân,Nguyễn Doãn Thành,P0,Task,"GET/PATCH /me, tên/mục tiêu sửa và reload vẫn còn.","FE-07, BE-04",To Do
+FE-10,Tích hợp + APK,Nguyễn Doãn Thành,P0,Task,"Merge P0, analyze/test, Android demo E2E + APK, báo trạng thái 21 chức năng.",All P0 FE/BE,To Do
+FE-11,Google sign-in,Nguyễn Doãn Thành,P1,Task,Success/cancel/error; sync Firebase UID profile.,FE-06,To Do
+FE-12,Streak,Nguyễn Doãn Thành,P1,Task,"Server streak chính xác, UI reload.",BE-13,To Do
+FE-13,Nhắc học,Nguyễn Doãn Thành,P1,Task,"Opt-in permission/FCM token lifecycle, thử nhận push.",BE-14,To Do
+FE-14,Leaderboard,Nguyễn Doãn Thành,P1,Task,"Hiển thị rank theo API, loading/error; riêng tư.",BE-13,To Do
+LR-01,Kiểm tra đầu vào,Nguyễn Cao Trí,P0,Task,"20 Q, submit answers, recommendation, không tự chấm score thật ở client.","FE-05, BE-05",To Do
+LR-02,Tự chọn A1–B1,Nguyễn Cao Trí,P0,Task,"Skip test hoặc chọn level, persist learning-profile.","LR-01, BE-05",To Do
+LR-03,Roadmap,Nguyễn Cao Trí,P0,Task,"Level/unit/lesson API, trạng thái lock/available/complete, empty/error.","LR-02, BE-06",To Do
+LR-04,Mở khóa bài,Nguyễn Cao Trí,P0,Task,"UI phản ánh trạng thái server sau quiz, locked không navigate; refresh.","LR-03, LR-07, BE-08",To Do
+LR-05,Từ vựng flashcard,Nguyễn Cao Trí,P0,Task,"Danh sách và flip card, word/meaning/example từ lesson API.","LR-03, BE-06",To Do
+LR-06,Ngữ pháp mẫu câu,Nguyễn Cao Trí,P0,Task,"Giải thích + example, link nghe theo route nếu có.","LR-03, BE-06",To Do
+LR-07,Trắc nghiệm,Nguyễn Cao Trí,P0,Task,"GET quiz, submit answer ids, show result, block repeated submit, refresh progress.","LR-03, BE-07, BE-08",To Do
+LR-08,Tiến độ,Nguyễn Cao Trí,P0,Task,"GET me/progress, reload sau attempt, % đúng, error/loading.","LR-07, BE-08",To Do
+LR-09,Điền từ,Nguyễn Cao Trí,P1,Task,"Typed input, chấm theo contract đã duyệt và feedback.","BE-07, schema P1",To Do
+LR-10,Sắp xếp câu,Nguyễn Cao Trí,P1,Task,"Reorder, submit result theo contract P1.",LR-09,To Do
+LR-11,Sổ tay từ vựng,Nguyễn Cao Trí,P1,Task,"Save/remove/list thật, persist giữa sessions.",BE-12,To Do
+CV-01,Danh sách tình huống,Võ Thiên Đức,P0,Task,"GET scenarios theo level, chọn scenario, loading/error.","FE-05, BE-09",To Do
+CV-02,Hội thoại theo kịch bản,Võ Thiên Đức,P0,Task,">=3 bước, hints, hoàn thành, endpoint complete.","CV-01, BE-09",To Do
+CV-03,Chat AI UI,Võ Thiên Đức,P0,Task,"Chat bubbles, text input, loading/disabled, retry rõ, không giả AI.","FE-03, FE-05",To Do
+CV-04,Tích hợp AI API,Võ Thiên Đức,P0,Task,"Create session, send message, response thật, history/timeout/429, unique clientMessageId.","CV-03, BE-10",To Do
+CV-05,Speech-to-Text,Võ Thiên Đức,P0,Task,"SpeechService Android, xin quyền, editable transcript, stop/dispose.","FE-01, FE owner dependency approval",To Do
+CV-06,Text-to-Speech,Võ Thiên Đức,P0,Task,"TTS English, play/stop, error/unavailable fallback, tránh nghe đồng thời.",CV-05,To Do
+CV-07,Luyện nghe,Võ Thiên Đức,P0,Task,"GET listening, play spokenText, submit choice, result; route lessonId.","CV-06, BE-06, BE-07",To Do
+CV-08,Permissions & speech errors,Võ Thiên Đức,P0,Task,Denied/unsupported/offline/empty transcription không crash; test thiết bị.,"CV-05, CV-06",To Do
+CV-09,AI nhận xét ngữ pháp,Võ Thiên Đức,P1,Task,"Feedback câu gốc/sửa/giải thích thật, xử lý provider lỗi.","BE-15, CV-04",To Do

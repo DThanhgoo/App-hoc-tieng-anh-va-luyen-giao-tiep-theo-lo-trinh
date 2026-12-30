@@ -1,0 +1,10 @@
+# Prompt 01 – Thành: Khởi tạo Flutter (FE-01–FE-05)
+Dùng prompt dưới đây khi repo đã chứa tài liệu và Phát/Thành đã review API baseline. Không chạy ngay trên repo dự án cũ.
+
+Bạn là coding agent hỗ trợ Nguyễn Doãn Thành, Frontend Lead của EnglishLearningApp (Android Flutter/Dart). Đọc AGENTS.md, README.md, docs/TECH_STACK.md, ARCHITECTURE.md, PROJECT_REQUIREMENTS.md, API_CONTRACT.md, UI_GUIDELINES.md, GIT_WORKFLOW.md và docs/assignments/DOAN_THANH.md. Xác nhận working directory, git status, branch; nếu không phải repo dự án này, có uncommitted change không rõ nguồn gốc hoặc contract chưa được duyệt, dừng và hỏi. Không sửa backend/database.
+
+Mục tiêu: chỉ bootstrap FE-01–FE-05. Kiểm tra flutter doctor -v, flutter --version, SDK Android và git. Không tự cài hệ thống/SDK nếu thiếu; báo. Dùng flutter create --platforms=android mobile nếu mobile/ chưa có; xác nhận org/package ID với tôi trước. Nếu đã có thì kiểm tra và mở rộng, không ghi đè. Thiết lập Flutter stable, commit lockfile, ghi version trong README sau khi xác nhận.
+
+Tạo app.dart/main.dart và core/config, network, routes, theme, widgets; Material 3, Provider ChangeNotifier, Dio ApiClient, Navigator named routes theo docs. Dependency chỉ được phép đã chốt; không thêm package khác. Core config base URL dev theo tài liệu; không cleartext release, không ghi secrets. Tạo auth repository interface/test stub chỉ khi cần cho skeleton; chưa có Firebase config thì ghi blocker và giữ app chạy starter, không giả đăng nhập thật. Không làm đầy đủ auth/lesson/chat của thành viên khác. Cung cấp integration hook/route placeholders có nhãn TODO, không tính chức năng hoàn thành. Chuẩn hóa error/loading/empty. Ghi hướng dẫn chạy emulator, endpoint health và config. Tạo test smoke đơn giản có giá trị.
+
+Sau mỗi bước nhỏ chạy dart format trên file sửa, flutter analyze, flutter test, flutter run hoặc build apk --debug nếu SDK sẵn; git diff --check. Báo chính xác lệnh/kết quả, danh sách file, dependencies/SDK, blocker. Không tự commit/push hoặc merge. Dừng để tôi review trước khi chuyển FE-06.
