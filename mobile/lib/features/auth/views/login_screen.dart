@@ -2,98 +2,255 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../viewmodels/auth_viewmodel.dart';
+import 'auth_form_validators.dart';
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final authViewModel = context.watch<AuthViewModel>();
+  State<LoginScreen> createState() => _LoginScreenState();
+}
 
+class _LoginScreenState extends State<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _obscurePassword = true;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    final succeeded = await context.read<AuthViewModel>().signIn(
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+    );
+    if (succeeded && mounted) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final authViewModel = context.watch<AuthViewModel>();
     return AppScaffold(
-      title: 'Đăng nhập',
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 32),
-            Icon(
-              Icons.school_rounded,
-              size: 72,
-              color: theme.colorScheme.primary,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Học Tiếng Anh & Giao Tiếp',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onSurface,
+      showAppBar: false,
+      body: LayoutBuilder(
+        builder: (context, viewport) => SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: viewport.maxHeight - 32),
+            child: IntrinsicHeight(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 32),
+                  const _BrandHeader(),
+                  const SizedBox(height: 10),
+                  Text('Đăng nhập tài khoản', style: _headingStyle(context)),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Tiếp tục lộ trình học tiếng Anh A1 – B1 của bạn.',
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: AppColors.subtext),
+                  ),
+                  const SizedBox(height: 24),
+                  _AuthCard(
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const _FieldLabel('Email'),
+                          TextFormField(
+                            key: const Key('login-email'),
+                            controller: _emailController,
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            autofillHints: const [AutofillHints.email],
+                            validator: AuthFormValidators.email,
+                            decoration: _inputDecoration(
+                              hint: 'Nhập email',
+                              icon: Icons.mail_outline,
+                            ),
+                          ),
+                          const SizedBox(height: 28),
+                          Row(
+                            children: [
+                              const _FieldLabel('Mật khẩu'),
+                              const Spacer(),
+                              TextButton(
+                                onPressed: authViewModel.isLoading
+                                    ? null
+                                    : () => Navigator.pushNamed(
+                                        context,
+                                        AppRoutes.forgotPassword,
+                                      ),
+                                child: const Text('Quên mật khẩu?'),
+                              ),
+                            ],
+                          ),
+                          TextFormField(
+                            key: const Key('login-password'),
+                            controller: _passwordController,
+                            obscureText: _obscurePassword,
+                            textInputAction: TextInputAction.done,
+                            autofillHints: const [AutofillHints.password],
+                            validator: AuthFormValidators.loginPassword,
+                            onFieldSubmitted: (_) => _submit(),
+                            decoration: _inputDecoration(
+                              hint: 'Nhập mật khẩu',
+                              icon: Icons.lock_outline,
+                              suffix: IconButton(
+                                tooltip: _obscurePassword
+                                    ? 'Hiện mật khẩu'
+                                    : 'Ẩn mật khẩu',
+                                onPressed: () => setState(
+                                  () => _obscurePassword = !_obscurePassword,
+                                ),
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (authViewModel.errorMessage != null) ...[
+                            const SizedBox(height: 12),
+                            _InlineError(authViewModel.errorMessage!),
+                          ],
+                          const SizedBox(height: 20),
+                          PrimaryButton(
+                            text: 'Đăng nhập',
+                            isLoading: authViewModel.isLoading,
+                            onPressed: _submit,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  const SizedBox(height: 24),
+                  Center(
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        const Text('Chưa có tài khoản?'),
+                        TextButton(
+                          onPressed: authViewModel.isLoading
+                              ? null
+                              : () => Navigator.pushNamed(
+                                  context,
+                                  AppRoutes.register,
+                                ),
+                          child: const Text('Đăng ký ngay'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Đăng nhập để tiếp tục hành trình học',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 32),
-            const TextField(
-              decoration: InputDecoration(
-                labelText: 'Email',
-                prefixIcon: Icon(Icons.email_outlined),
-              ),
-              keyboardType: TextInputType.emailAddress,
-            ),
-            const SizedBox(height: 16),
-            const TextField(
-              decoration: InputDecoration(
-                labelText: 'Mật khẩu',
-                prefixIcon: Icon(Icons.lock_outline),
-              ),
-              obscureText: true,
-            ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () {
-                  Navigator.pushNamed(context, AppRoutes.forgotPassword);
-                },
-                child: const Text('Quên mật khẩu?'),
-              ),
-            ),
-            const SizedBox(height: 24),
-            PrimaryButton(
-              text: 'Đăng nhập (Dùng thử FE-04/05)',
-              isLoading: authViewModel.isLoading,
-              onPressed: () async {
-                await authViewModel.syncProfile();
-              },
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Text('Chưa có tài khoản?'),
-                TextButton(
-                  onPressed: () {
-                    Navigator.pushNamed(context, AppRoutes.register);
-                  },
-                  child: const Text('Đăng ký ngay'),
-                ),
-              ],
-            ),
-          ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+TextStyle? _headingStyle(BuildContext context) =>
+    Theme.of(context).textTheme.headlineSmall
+        ?.copyWith(fontWeight: FontWeight.w700);
+
+InputDecoration _inputDecoration({
+  required String hint,
+  required IconData icon,
+  Widget? suffix,
+}) {
+  return InputDecoration(
+    hintText: hint,
+    prefixIcon: Icon(icon),
+    suffixIcon: suffix,
+  );
+}
+
+class _BrandHeader extends StatelessWidget {
+  const _BrandHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          height: 48,
+          width: 48,
+          decoration: BoxDecoration(
+            color: AppColors.primary,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: const Icon(Icons.school_outlined, color: Colors.white),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'English Roadmap',
+          style: Theme.of(context).textTheme.labelMedium
+              ?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),
+        ),
+      ],
+    );
+  }
+}
+
+class _AuthCard extends StatelessWidget {
+  final Widget child;
+
+  const _AuthCard({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(padding: const EdgeInsets.all(16), child: child),
+    );
+  }
+}
+
+class _FieldLabel extends StatelessWidget {
+  final String text;
+
+  const _FieldLabel(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Text(text, style: Theme.of(context).textTheme.titleSmall),
+    );
+  }
+}
+
+class _InlineError extends StatelessWidget {
+  final String message;
+
+  const _InlineError(this.message);
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      message,
+      style: Theme.of(context).textTheme.bodySmall
+          ?.copyWith(color: AppColors.error),
     );
   }
 }

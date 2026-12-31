@@ -11,6 +11,9 @@ class StubAuthRepository implements AuthRepository {
       _token = initialToken;
 
   @override
+  Stream<bool> get authStateChanges => const Stream<bool>.empty();
+
+  @override
   Future<UserProfile?> getCurrentUser() async {
     return _currentUser;
   }
@@ -26,15 +29,44 @@ class StubAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> signIn({required String email, required String password}) async {
+    _currentUser = UserProfile(
+      id: 1,
+      displayName: 'Học viên (Test)',
+      email: email,
+      dailyGoalMinutes: 15,
+    );
+    _token = 'test_bearer_token';
+  }
+
+  @override
+  Future<void> register({
+    required String displayName,
+    required String email,
+    required String password,
+  }) async {
+    _currentUser = UserProfile(
+      id: 1,
+      displayName: displayName,
+      email: email,
+      dailyGoalMinutes: 15,
+    );
+    _token = 'test_bearer_token';
+  }
+
+  @override
+  Future<void> sendPasswordResetEmail({required String email}) async {}
+
+  @override
   Future<UserProfile> syncProfile() async {
     _currentUser ??= const UserProfile(
       id: 1,
-      displayName: 'Học viên (Stub)',
+      displayName: 'Học viên (Test)',
       email: 'learner@example.test',
       level: null,
       dailyGoalMinutes: 15,
     );
-    _token ??= 'stub_bearer_token';
+    _token ??= 'test_bearer_token';
     return _currentUser!;
   }
 

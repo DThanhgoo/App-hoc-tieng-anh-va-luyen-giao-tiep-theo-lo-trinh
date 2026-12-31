@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "398701450497",
+    "project_id": "english-roadmap-46b18",
+    "storage_bucket": "english-roadmap-46b18.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:398701450497:android:fa823da5f4d426ddd2f700",
+        "android_client_info": {
+          "package_name": "com.englishlearning.roadmap"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyADW_2XDcki4XNizziMafZvA4i2v29BI9U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

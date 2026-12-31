@@ -21,6 +21,25 @@ void main() {
       );
     });
 
+    test(
+      'removes a stale bearer token when no user is authenticated',
+      () async {
+        final adapter = _RecordingAdapter();
+        final dio = Dio()..httpClientAdapter = adapter;
+        dio.interceptors.add(AuthInterceptor(tokenSupplier: () async => null));
+
+        await dio.get<void>(
+          '/health',
+          options: Options(headers: {'Authorization': 'Bearer stale-token'}),
+        );
+
+        expect(
+          adapter.requestOptions?.headers.containsKey('Authorization'),
+          isFalse,
+        );
+      },
+    );
+
     test('rejects request when token retrieval fails', () async {
       final adapter = _RecordingAdapter();
       final dio = Dio()..httpClientAdapter = adapter;
