@@ -9,15 +9,18 @@ import 'core/theme/app_theme.dart';
 import 'features/auth/repositories/auth_repository.dart';
 import 'features/auth/repositories/stub_auth_repository.dart';
 import 'features/auth/viewmodels/auth_viewmodel.dart';
+import 'features/speech/speech.dart';
 
 class EnglishLearningApp extends StatelessWidget {
   final AppConfig config;
   final AuthRepository? customAuthRepository;
+  final SpeechService? customSpeechService;
 
   const EnglishLearningApp({
     super.key,
     required this.config,
     this.customAuthRepository,
+    this.customSpeechService,
   });
 
   @override
@@ -28,6 +31,13 @@ class EnglishLearningApp extends StatelessWidget {
       providers: [
         Provider<AppConfig>.value(value: config),
         Provider<AuthRepository>.value(value: authRepository),
+        if (customSpeechService != null)
+          Provider<SpeechService>.value(value: customSpeechService!)
+        else
+          Provider<SpeechService>(
+            create: (_) => AndroidSpeechService(),
+            dispose: (_, service) => service.dispose(),
+          ),
         ProxyProvider<AuthRepository, ApiClient>(
           update: (_, authRepo, _) => ApiClient(
             config: config,
