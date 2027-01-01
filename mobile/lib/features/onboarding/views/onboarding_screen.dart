@@ -1,80 +1,117 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:roadmap/core/routes/app_routes.dart';
+import 'package:roadmap/core/widgets/primary_button.dart';
+
 import 'package:provider/provider.dart';
 
-import '../../../core/routes/app_routes.dart';
 import '../../../core/widgets/app_scaffold.dart';
-import '../../../core/widgets/primary_button.dart';
 import '../../auth/viewmodels/auth_viewmodel.dart';
+import '../../roadmap/views/learning_page.dart';
 
-// TODO(tri): Nguyễn Cao Trí chịu trách nhiệm phát triển đầy đủ Onboarding Screen
-class OnboardingScreen extends StatelessWidget {
+class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
+  @override
+  State<OnboardingScreen> createState() => _OnboardingScreenState();
+}
+
+class _OnboardingScreenState extends State<OnboardingScreen> {
+  int minutes = 15;
+  String? level;
+  bool recommended = false;
+  static const levels = {
+    'A1': 'Cơ bản • Chào hỏi, giới thiệu',
+    'A2': 'Sơ trung cấp • Giao tiếp hằng ngày',
+    'B1': 'Trung cấp • Trình bày ý kiến',
+  };
+  @override
+  void initState() {
+    super.initState();
+    minutes = context.read<AuthViewModel>().currentUser?.dailyGoalMinutes ?? 15;
+  }
+
+  Future<void> test() async {
+    final result = await Navigator.pushNamed(context, AppRoutes.placement);
+    if (mounted && result is String) {
+      setState(() {
+        level = result;
+        recommended = true;
+      });
+    }
+  }
+
+  Future<void> save() async {
+    final auth = context.read<AuthViewModel>();
+    if (auth.isLoading || level == null) return;
+    // AuthGate tự chuyển sang trang chủ khi hồ sơ có trình độ.
+    await auth.updateLearningProfile(
+      level: level!,
+      source: recommended ? 'PLACEMENT' : 'SELF_SELECTED',
+      dailyGoalMinutes: minutes,
+    );
+    if (mounted &&
+        auth.isAuthenticated &&
+        auth.currentUser?.level == level &&
+        Navigator.canPop(context)) {
+      Navigator.pop(context, true);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final authViewModel = context.watch<AuthViewModel>();
-
+    final auth = context.watch<AuthViewModel>();
     return AppScaffold(
-      title: 'Chào mừng bạn',
-      body: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Icon(
-              Icons.explore_outlined,
-              size: 80,
-              color: theme.colorScheme.primary,
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'Chọn trình độ của bạn',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
+      title: 'Thiết lập lộ trình',
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const StudyHeader('Bạn muốn học bao lâu?', 'MỤC TIÊU MỖI NGÀY'),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final n in {10, 15, 20, 30, minutes})
+                ChoiceChip(
+                  label: Text('$n phút'),
+                  selected: n == minutes,
+                  onSelected: (_) => setState(() => minutes = n),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          PrimaryButton(
+            text: 'Kiểm tra đầu vào • 20 câu',
+            onPressed: auth.isLoading ? null : test,
+          ),
+          const SizedBox(height: 24),
+          Text(
+            recommended ? 'Đề xuất cho bạn • $level' : 'Hoặc tự chọn trình độ',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          for (final item in levels.entries)
+            Card(
+              child: ListTile(
+                selected: item.key == level,
+                leading: CircleAvatar(child: Text(item.key)),
+                title: Text(item.value),
+                trailing: Icon(
+                  item.key == level
+                      ? Icons.check_circle
+                      : Icons.radio_button_unchecked,
+                ),
+                onTap: () => setState(() {
+                  level = item.key;
+                  recommended = false;
+                }),
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Chọn trình độ ban đầu để ứng dụng đề xuất lộ trình phù hợp (A1 - B1).',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 32),
-            PrimaryButton(
-              text: 'Làm bài kiểm tra đầu vào (Placement Test)',
-              onPressed: () {
-                Navigator.pushNamed(context, AppRoutes.placement);
-              },
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: () async {
-                await authViewModel.updateLearningProfile(
-                  level: 'A1',
-                  source: 'SELF_SELECTED',
-                  dailyGoalMinutes: 15,
-                );
-              },
-              child: const Text('Tự chọn trình độ A1 (Cơ bản)'),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: () async {
-                await authViewModel.updateLearningProfile(
-                  level: 'A2',
-                  source: 'SELF_SELECTED',
-                  dailyGoalMinutes: 15,
-                );
-              },
-              child: const Text('Tự chọn trình độ A2 (Sơ cấp)'),
-            ),
-          ],
-        ),
+          if (auth.status == AuthStatus.error)
+            const Text('Chưa lưu được. Hãy kiểm tra kết nối rồi thử lại.'),
+          const SizedBox(height: 16),
+          PrimaryButton(
+            text: 'Xác nhận trình độ',
+            isLoading: auth.isLoading,
+            onPressed: level == null ? null : save,
+          ),
+        ],
       ),
     );
   }

@@ -1,0 +1,29 @@
+sourceId,word,meaningVi,example,level,topic,lessonKey,sourceRef,levelBasis,reviewStatus
+V2-L25,hello,xin chào,"Hello, how are you?",A1,Hello and Greetings,1,V2__seed_learning_content.sql#25,SEED,REVIEWED
+V2-L26,goodbye,tạm biệt,"Goodbye, see you tomorrow.",A1,Hello and Greetings,1,V2__seed_learning_content.sql#26,SEED,REVIEWED
+V2-L27,morning,buổi sáng,"Good morning, Anna.",A1,Hello and Greetings,1,V2__seed_learning_content.sql#27,SEED,REVIEWED
+V2-L28,welcome,chào mừng,Welcome to our class.,A1,Hello and Greetings,1,V2__seed_learning_content.sql#28,SEED,REVIEWED
+V2-L29,friend,bạn bè,You are my friend.,A1,Hello and Greetings,1,V2__seed_learning_content.sql#29,SEED,REVIEWED
+V2-L31,student,"học sinh, sinh viên",I am a student.,A1,Introducing Yourself,2,V2__seed_learning_content.sql#31,SEED,REVIEWED
+V2-L32,teacher,giáo viên,She is a teacher.,A1,Introducing Yourself,2,V2__seed_learning_content.sql#32,SEED,REVIEWED
+V2-L33,country,đất nước,Vietnam is my country.,A1,Introducing Yourself,2,V2__seed_learning_content.sql#33,SEED,REVIEWED
+V2-L34,hobby,sở thích,Reading is my hobby.,A1,Introducing Yourself,2,V2__seed_learning_content.sql#34,SEED,REVIEWED
+V2-L35,university,trường đại học,I study at a university.,A1,Introducing Yourself,2,V2__seed_learning_content.sql#35,SEED,REVIEWED
+V2-L37,beverage,đồ uống,Would you like a beverage?,A2,Ordering Coffee and Pastries,3,V2__seed_learning_content.sql#37,SEED,REVIEWED
+V2-L38,pastry,bánh ngọt,I would like a pastry.,A2,Ordering Coffee and Pastries,3,V2__seed_learning_content.sql#38,SEED,REVIEWED
+V2-L39,menu,thực đơn,Could I see the menu?,A2,Ordering Coffee and Pastries,3,V2__seed_learning_content.sql#39,SEED,REVIEWED
+V2-L40,takeaway,mang đi,Is this for takeaway?,A2,Ordering Coffee and Pastries,3,V2__seed_learning_content.sql#40,SEED,REVIEWED
+V2-L41,receipt,biên lai,May I have the receipt?,A2,Ordering Coffee and Pastries,3,V2__seed_learning_content.sql#41,SEED,REVIEWED
+V2-L44,straight,thẳng,Go straight ahead.,A2,Asking for Directions,4,V2__seed_learning_content.sql#44,SEED,REVIEWED
+V2-L45,opposite,đối diện,The bank is opposite the school.,A2,Asking for Directions,4,V2__seed_learning_content.sql#45,SEED,REVIEWED
+V2-L47,corner,góc đường,The shop is on the corner.,A2,Asking for Directions,4,V2__seed_learning_content.sql#47,SEED,REVIEWED
+V2-L49,destination,điểm đến,Da Nang is our destination.,B1,Making Travel Plans,5,V2__seed_learning_content.sql#49,SEED,REVIEWED
+V2-L50,reservation,việc đặt chỗ,I have a hotel reservation.,B1,Making Travel Plans,5,V2__seed_learning_content.sql#50,SEED,REVIEWED
+V2-L51,departure,sự khởi hành,The departure is at eight.,B1,Making Travel Plans,5,V2__seed_learning_content.sql#51,SEED,REVIEWED
+V2-L52,accommodation,chỗ ở,We need accommodation.,B1,Making Travel Plans,5,V2__seed_learning_content.sql#52,SEED,REVIEWED
+V2-L53,itinerary,lịch trình,Here is our travel itinerary.,B1,Making Travel Plans,5,V2__seed_learning_content.sql#53,SEED,REVIEWED
+V2-L55,opinion,quan điểm,"In my opinion, it is useful.",B1,Expressing Opinions,6,V2__seed_learning_content.sql#55,SEED,REVIEWED
+V2-L56,agree,đồng ý,I agree with your idea.,B1,Expressing Opinions,6,V2__seed_learning_content.sql#56,SEED,REVIEWED
+V2-L57,disagree,không đồng ý,I disagree with that statement.,B1,Expressing Opinions,6,V2__seed_learning_content.sql#57,SEED,REVIEWED
+V2-L58,advantage,ưu điểm,This method has an advantage.,B1,Expressing Opinions,6,V2__seed_learning_content.sql#58,SEED,REVIEWED
+V2-L59,recommend,đề xuất,I recommend studying every day.,B1,Expressing Opinions,6,V2__seed_learning_content.sql#59,SEED,REVIEWED

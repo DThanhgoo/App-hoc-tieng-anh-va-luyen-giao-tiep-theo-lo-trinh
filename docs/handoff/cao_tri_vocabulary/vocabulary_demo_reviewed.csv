@@ -1,0 +1,61 @@
+id,lessonKey,level,word,pos_en,pos_vi,pos_display,meaning_vi,example_en,example_vi,reviewStatus
+a1_l006_0113,1,A1,day,Noun,Danh từ,Danh từ · Noun,ngày,How was your day?,Hôm nay bạn thế nào?,REVIEWED
+a1_l004_0073,1,A1,good,Adjective,Tính từ,Tính từ · Adjective,tốt,Have a good day!,Chúc bạn một ngày tốt lành!,REVIEWED
+a1_l004_0064,1,A1,how,Adverb,Trạng từ,Trạng từ · Adverb,thế nào,How are you today?,Hôm nay bạn thế nào?,REVIEWED
+a1_l020_0393,1,A1,nice,Adjective,Tính từ,Tính từ · Adjective,"vui, dễ chịu",It is nice to meet you.,Rất vui được gặp bạn.,REVIEWED
+a1_l011_0205,1,A1,night,Noun,Danh từ,Danh từ · Noun,đêm,"Good night, Dad!",Chúc bố ngủ ngon!,REVIEWED
+a1_l010_0192,1,A1,please,Adverb,Trạng từ,Trạng từ · Adverb,làm ơn,Please come in.,Mời bạn vào.,REVIEWED
+a1_l004_0080,1,A1,see,Verb,Động từ,Động từ · Verb,gặp,See you at school!,Hẹn gặp bạn ở trường!,REVIEWED
+a1_l015_0295,1,A1,thank,Verb,Động từ,Động từ · Verb,cảm ơn,Thank you for your help.,Cảm ơn bạn đã giúp mình.,REVIEWED
+a1_l017_0336,1,A1,thanks,Exclamation,Thán từ,Thán từ · Exclamation,cảm ơn,Thanks for coming!,Cảm ơn bạn đã đến!,REVIEWED
+a1_l001_0009,1,A1,you,Pronoun,Đại từ,Đại từ · Pronoun,bạn,Are you new here?,Bạn mới đến đây à?,REVIEWED
+a1_l011_0201,2,A1,city,Noun,Danh từ,Danh từ · Noun,thành phố,I live in a small city.,Mình sống ở một thành phố nhỏ.,REVIEWED
+a1_l020_0400,2,A1,class,Noun,Danh từ,Danh từ · Noun,lớp học,I am in your English class.,Mình học cùng lớp tiếng Anh với bạn.,REVIEWED
+a1_l010_0189,2,A1,family,Noun,Danh từ,Danh từ · Noun,gia đình,My family lives in Da Nang.,Gia đình mình sống ở Đà Nẵng.,REVIEWED
+a1_l002_0024,2,A1,from,Preposition,Giới từ,Giới từ · Preposition,từ,I am from Hue.,Mình đến từ Huế.,REVIEWED
+a1_l013_0244,2,A1,live,Verb,Động từ,Động từ · Verb,sống,I live with my parents.,Mình sống cùng bố mẹ.,REVIEWED
+a1_l013_0258,2,A1,music,Noun,Danh từ,Danh từ · Noun,âm nhạc,I love music.,Mình yêu âm nhạc.,REVIEWED
+a1_l011_0204,2,A1,name,Noun,Danh từ,Danh từ · Noun,tên,My name is Lan.,Mình tên là Lan.,REVIEWED
+a1_l013_0247,2,A1,read,Verb,Động từ,Động từ · Verb,đọc,I read books after school.,Mình đọc sách sau giờ học.,REVIEWED
+a1_l009_0173,2,A1,school,Noun,Danh từ,Danh từ · Noun,trường học,My school is near the park.,Trường mình gần công viên.,REVIEWED
+a1_l006_0109,2,A1,work,Verb,Động từ,Động từ · Verb,làm việc,I work at a shop.,Mình làm việc ở một cửa hàng.,REVIEWED
+a2_l035_0682,3,A2,bill,Noun,Danh từ,Danh từ · Noun,hóa đơn,"Could we have the bill, please?",Cho chúng tôi xin hóa đơn nhé.,REVIEWED
+a2_l041_0808,3,A2,choice,Noun,Danh từ,Danh từ · Noun,lựa chọn,Tea is a good choice.,Trà là một lựa chọn hay.,REVIEWED
+a2_l048_0953,3,A2,cold,Adjective,Tính từ,Tính từ · Adjective,lạnh,Could I have some cold water?,Cho mình ít nước lạnh được không?,REVIEWED
+a2_l027_0529,3,A2,cost,Verb,Động từ,Động từ · Verb,có giá,How much does a sandwich cost?,Một chiếc bánh mì kẹp giá bao nhiêu?,REVIEWED
+a2_l038_0754,3,A2,cup,Noun,Danh từ,Danh từ · Noun,tách,Can I have a cup of tea?,Cho mình một tách trà được không?,REVIEWED
+a2_l034_0665,3,A2,hot,Adjective,Tính từ,Tính từ · Adjective,nóng,The coffee is still hot.,Cà phê vẫn còn nóng.,REVIEWED
+a2_l027_0534,3,A2,instead,Adverb,Trạng từ,Trạng từ · Adverb,thay vào đó,We have no tea. Would you like coffee instead?,Quán hết trà rồi. Bạn dùng cà phê thay thế nhé?,REVIEWED
+a2_l045_0893,3,A2,offer,Verb,Động từ,Động từ · Verb,có phục vụ,Do you offer green tea?,Quán có phục vụ trà xanh không?,REVIEWED
+a2_l046_0917,3,A2,piece,Noun,Danh từ,Danh từ · Noun,miếng,I would like a piece of cake.,Mình muốn một miếng bánh.,REVIEWED
+a2_l028_0553,3,A2,price,Noun,Danh từ,Danh từ · Noun,giá,What is the price of this cake?,Chiếc bánh này giá bao nhiêu?,REVIEWED
+a2_l026_0517,4,A2,across,Preposition,Giới từ,Giới từ · Preposition,băng qua,Walk across the bridge.,Hãy đi bộ qua cầu.,REVIEWED
+a2_l033_0659,4,A2,bank,Noun,Danh từ,Danh từ · Noun,ngân hàng,The bank is next to the hotel.,Ngân hàng ở cạnh khách sạn.,REVIEWED
+a2_l024_0473,4,A2,behind,Preposition,Giới từ,Giới từ · Preposition,phía sau,The bus stop is behind the school.,Trạm xe buýt ở sau trường.,REVIEWED
+a2_l024_0474,4,A2,building,Noun,Danh từ,Danh từ · Noun,tòa nhà,Look for a tall white building.,Hãy tìm một tòa nhà cao màu trắng.,REVIEWED
+a2_l051_1013,4,A2,cross,Verb,Động từ,Động từ · Verb,băng qua,Cross the street at the lights.,Hãy qua đường ở chỗ có đèn tín hiệu.,REVIEWED
+a2_l027_0538,4,A2,road,Noun,Danh từ,Danh từ · Noun,con đường,Follow this road to the lake.,Đi theo con đường này tới hồ.,REVIEWED
+a2_l051_1001,4,A2,station,Noun,Danh từ,Danh từ · Noun,nhà ga,Is the station far from here?,Nhà ga có xa đây không?,REVIEWED
+a2_l025_0498,4,A2,street,Noun,Danh từ,Danh từ · Noun,đường phố,The shop is on this street.,Cửa hàng nằm trên con phố này.,REVIEWED
+a2_l023_0449,4,A2,turn,Verb,Động từ,Động từ · Verb,rẽ,Turn right at the park.,Hãy rẽ phải ở công viên.,REVIEWED
+a2_l042_0836,4,A2,walk,Verb,Động từ,Động từ · Verb,đi bộ,Walk past the school.,Đi bộ qua khỏi trường học.,REVIEWED
+b1_l073_1449,5,B1,airport,Noun,Danh từ,Danh từ · Noun,sân bay,How early should we get to the airport?,Chúng ta nên đến sân bay sớm bao lâu?,REVIEWED
+b1_l077_1524,5,B1,budget,Noun,Danh từ,Danh từ · Noun,ngân sách,Our travel budget includes meals.,Ngân sách du lịch của chúng tôi đã bao gồm tiền ăn.,REVIEWED
+b1_l070_1387,5,B1,flight,Noun,Danh từ,Danh từ · Noun,chuyến bay,Our flight leaves at noon.,Chuyến bay của chúng tôi khởi hành lúc trưa.,REVIEWED
+b1_l109_2177,5,B1,journey,Noun,Danh từ,Danh từ · Noun,hành trình,The journey takes about three hours.,Hành trình mất khoảng ba tiếng.,REVIEWED
+b1_l087_1728,5,B1,map,Noun,Danh từ,Danh từ · Noun,bản đồ,I marked our hotel on the map.,Tôi đã đánh dấu khách sạn của chúng ta trên bản đồ.,REVIEWED
+b1_l121_2416,5,B1,reserve,Verb,Động từ,Động từ · Verb,đặt trước,We should reserve a room for Friday night.,Chúng ta nên đặt trước phòng cho tối thứ Sáu.,REVIEWED
+b1_l105_2098,5,B1,route,Noun,Danh từ,Danh từ · Noun,tuyến đường,This route takes us along the coast.,Tuyến đường này đưa chúng ta đi dọc bờ biển.,REVIEWED
+b1_l105_2100,5,B1,schedule,Noun,Danh từ,Danh từ · Noun,lịch trình,Check the bus schedule before you leave.,Hãy kiểm tra lịch xe buýt trước khi đi.,REVIEWED
+b1_l120_2389,5,B1,ticket,Noun,Danh từ,Danh từ · Noun,vé,You can buy a train ticket online.,Bạn có thể mua vé tàu trực tuyến.,REVIEWED
+b1_l065_1292,5,B1,trip,Noun,Danh từ,Danh từ · Noun,chuyến đi,We are planning a weekend trip to Hue.,Chúng tôi đang lên kế hoạch đi Huế vào cuối tuần.,REVIEWED
+b1_l111_2203,6,B1,argument,Noun,Danh từ,Danh từ · Noun,lập luận,Your argument makes sense to me.,Tôi thấy lập luận của bạn hợp lý.,REVIEWED
+b1_l077_1523,6,B1,benefit,Noun,Danh từ,Danh từ · Noun,lợi ích,One benefit of cycling is better health.,Một lợi ích của việc đi xe đạp là sức khỏe tốt hơn.,REVIEWED
+b1_l111_2209,6,B1,debate,Noun,Danh từ,Danh từ · Noun,cuộc tranh luận,We had a debate about school uniforms.,Chúng tôi đã tranh luận về đồng phục học sinh.,REVIEWED
+b1_l096_1920,6,B1,discussion,Noun,Danh từ,Danh từ · Noun,cuộc thảo luận,Our discussion changed my mind.,Cuộc thảo luận đã khiến tôi đổi ý.,REVIEWED
+b1_l064_1269,6,B1,doubt,Verb,Động từ,Động từ · Verb,nghi ngờ,I doubt that this plan will work.,Tôi e rằng kế hoạch này khó thành công.,REVIEWED
+b1_l102_2034,6,B1,express,Verb,Động từ,Động từ · Verb,bày tỏ,Everyone should be free to express an opinion.,Mọi người nên được tự do bày tỏ ý kiến.,REVIEWED
+b1_l128_2556,6,B1,personally,Adverb,Trạng từ,Trạng từ · Adverb,theo cá nhân tôi,"Personally, I prefer smaller classes.",Cá nhân tôi thích lớp ít học sinh hơn.,REVIEWED
+b1_l128_2558,6,B1,prefer,Verb,Động từ,Động từ · Verb,thích hơn,I prefer reading to watching videos.,Tôi thích đọc hơn xem video.,REVIEWED
+b1_l074_1470,6,B1,solution,Noun,Danh từ,Danh từ · Noun,giải pháp,I think this is the simplest solution.,Tôi nghĩ đây là giải pháp đơn giản nhất.,REVIEWED
+b1_l089_1769,6,B1,suggest,Verb,Động từ,Động từ · Verb,đề nghị,I suggest taking a short break.,Tôi đề nghị nghỉ một lát.,REVIEWED
