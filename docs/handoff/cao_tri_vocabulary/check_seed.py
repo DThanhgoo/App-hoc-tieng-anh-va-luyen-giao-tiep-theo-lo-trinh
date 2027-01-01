@@ -43,7 +43,7 @@ def export(name, header, rows):
         assert list(csv.reader(data))[1:] == rows
 
 assert len(words)==30 and len(lessons)==6
-for state, name in [('REVIEWED','vocabulary_demo_reviewed.csv'),('NEEDS_REVIEW','needs_review.csv')]:
+for state, name in [('REVIEWED','seed_reviewed.csv'),('NEEDS_REVIEW','needs_review.csv')]:
     subset = [w for w in words if w[-1]==state]
     export(name,'sourceId,word,meaningVi,example,level,topic,lessonKey,sourceRef,levelBasis,reviewStatus',subset)
     print(state,len(subset))
@@ -51,4 +51,4 @@ mapping = []
 for lesson,(level,title) in lessons.items():
     count = sum(w[6]==lesson and w[-1]=='REVIEWED' for w in words)
     mapping.append([lesson,level,title,str(count),'V2_ONLY'])
-export('lesson_mapping.csv','lessonKey,level,title,reviewed,status',mapping)
+export('seed_mapping.csv','lessonKey,level,title,reviewed,status',mapping)

@@ -1,7 +1,7 @@
 lessonKey,level,title,reviewed,status
-1,A1,Hello and Greetings,5,V2_ONLY
-2,A1,Introducing Yourself,5,V2_ONLY
-3,A2,Ordering Coffee and Pastries,5,V2_ONLY
-4,A2,Asking for Directions,3,V2_ONLY
-5,B1,Making Travel Plans,5,V2_ONLY
-6,B1,Expressing Opinions,5,V2_ONLY
+1,A1,Hello and Greetings,10,PROPOSED
+2,A1,Introducing Yourself,10,PROPOSED
+3,A2,Ordering Coffee and Pastries,10,PROPOSED
+4,A2,Asking for Directions,10,PROPOSED
+5,B1,Making Travel Plans,10,PROPOSED
+6,B1,Expressing Opinions,10,PROPOSED

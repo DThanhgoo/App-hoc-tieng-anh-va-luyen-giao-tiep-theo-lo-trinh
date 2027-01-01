@@ -1,8 +1,24 @@
-# Kiểm tra nội dung V2
+# Kiểm tra dữ liệu ngày 02/01/2027
 
-SHA-256 `795c81e0aecfb06cc7322eac4a4b7d58990ea2940707aaa5ee55ad20d7c9e2af`
+SHA-256 bản CSV final UTF-8 BOM
+`bc54732d660246184dd159d15de71f43dee1288001af2c943bb749a87de896e0`
 
-- Script đọc được 30/30 dòng, 0 trường trống, 0 trùng theo từ + nghĩa + bài. Cả 30 ví dụ có từ mục tiêu. Đã đọc lại CSV và so từng trường. Đối chiếu được 30 dòng với 6 bài trong SQL, chưa đối chiếu API.
-- Codex rà soát nghĩa và ngữ cảnh 30 dòng. Không dịch mới. REVIEWED là đã rà soát nội dung, còn chờ nhóm duyệt. A1 có 10, A2 có 8, B1 có 10 dòng REVIEWED. Trình độ theo seed, không xác nhận CEFR độc lập.
-- Hai mục NEEDS_REVIEW ở bài 4. Đề xuất dịch nearby là “ở gần đây” trong câu hỏi về hiệu thuốc. Intersection là “giao lộ”, có thể là ngã ba, không nhất thiết là ngã tư. Phát quyết định có cập nhật bằng migration mới hay không.
-- Chọn bài 1 Hello and Greetings để thử 5 thẻ. Phát kiểm tra DB thật, gọi GET /lessons/1 với tài khoản A1 có quyền, so word, meaningVi, example và ID từ do DB cấp. Kiểm tra dấu trên Android, đổi thẻ, phát âm và quiz. Số dòng thực đã nhập DB, được nhóm phê duyệt và chạy trên Android đều chưa xác minh.
+| Kiểm tra | Kết quả |
+|---|---|
+| Tổng và hợp lệ về cấu trúc | 4.978 / 4.978. Không suy ra đủ 5.000 từ. |
+| ID sai, ID trùng, nhóm trùng từ + POS + ví dụ | 0, 0, 0 |
+| A1 / A2 / B1 / B2 | 400 / 797 / 1.394 / 2.387. B2 gắn OUT_OF_SCOPE. |
+| Thiếu meaning_vi / example_vi / IPA gốc | 4.978 / 4.978 / 8 |
+| Mẫu “They used the word … in context.” | 1.601 trên toàn nguồn, đã thay 4 trong phần rà soát. Các dòng khác vẫn gắn cờ, không dùng demo. |
+| Ví dụ thiếu từ nguyên dạng | 954 cần đối chiếu, có thể là biến thể chia động từ. Các cờ có thể giao nhau. |
+| Rà soát nội dung bởi Codex | 63 từ. Bổ sung 63 nghĩa và 63 bản dịch cho 63 câu tiếng Anh mới, sửa 9 nhãn POS theo ngữ cảnh. |
+| Demo | 60 từ, A1/A2/B1 mỗi cấp 20, 6 bài mỗi bài 10. Đã kiểm tra từng câu và nghĩa, chờ Phát duyệt. |
+| Ngoài demo đã sửa | the và an là mạo từ xác định và không xác định, are là động từ. Chưa gán bài, chỉ có trong bản chuẩn hóa riêng. |
+| Chưa rà soát nội dung | 2.528 NEEDS_REVIEW trong phạm vi, 2.387 ngoài phạm vi. Còn 4.915 dòng chưa dịch tính cả B2. |
+| MySQL | Không nhập. Số dòng thực có trong DB chưa xác minh. |
+
+Script kiểm tra cấu trúc, cột, trùng, POS song ngữ và mẫu câu trên toàn bộ nguồn. REVIEWED chỉ áp dụng cho nghĩa được chọn trong câu đã biên soạn. Chưa thẩm định toàn bộ bản nguồn hoặc chuẩn CEFR. Bốn test Python bao gồm dấu tiếng Việt, ngoặc kép, xuống dòng trong CSV, sai số cột, thiếu dữ liệu, trùng và đối chiếu JSON.
+
+## Dự phòng V2
+
+SHA-256 V2 `795c81e0aecfb06cc7322eac4a4b7d58990ea2940707aaa5ee55ad20d7c9e2af`. Đọc 30/30 dòng, 0 thiếu, 0 trùng, rà soát 28 đạt và 2 cần sửa ở bài 4. Đề nghị Phát dùng “giao lộ” cho intersection vì giao lộ có thể là ngã ba và “ở gần đây” cho nearby trong câu hỏi vị trí hiệu thuốc. Không ghi đè lịch sử migration. Không cộng 30 dòng này vào số 60 từ demo mới.
