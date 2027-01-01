@@ -163,6 +163,37 @@ class _HomeContent extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 24),
+          Text('Hoạt động học tập', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.local_fire_department_outlined),
+                  title: const Text('Chuỗi ngày học'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.streak),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.leaderboard_outlined),
+                  title: const Text('Bảng xếp hạng'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () =>
+                      Navigator.pushNamed(context, AppRoutes.leaderboard),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.notifications_outlined),
+                  title: const Text('Nhắc học'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () =>
+                      Navigator.pushNamed(context, AppRoutes.notifications),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

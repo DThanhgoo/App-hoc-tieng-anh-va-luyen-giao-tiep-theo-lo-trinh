@@ -12,6 +12,8 @@ enum AuthStatus { initial, loading, authenticated, unauthenticated, error }
 
 class AuthViewModel extends ChangeNotifier {
   final AuthRepository _authRepository;
+  final Future<void> Function()? _beforeAuthChange;
+  final Future<void> Function()? _onProfileSynced;
 
   StreamSubscription<bool>? _authSubscription;
   AuthStatus _status = AuthStatus.initial;
@@ -23,7 +25,11 @@ class AuthViewModel extends ChangeNotifier {
   bool _firebaseSessionExists = false;
   bool _handlingAuthAction = false;
 
-  AuthViewModel(this._authRepository);
+  AuthViewModel(
+    this._authRepository, {
+    this._beforeAuthChange,
+    this._onProfileSynced,
+  });
 
   AuthStatus get status => _status;
   UserProfile? get currentUser => _currentUser;
@@ -72,6 +78,7 @@ class AuthViewModel extends ChangeNotifier {
       if (authenticated) {
         _currentUser = await _authRepository.syncProfile();
         _status = AuthStatus.authenticated;
+        await _notifyProfileSynced();
       } else {
         _currentUser = null;
         _status = AuthStatus.unauthenticated;
@@ -90,6 +97,7 @@ class AuthViewModel extends ChangeNotifier {
 
     try {
       _handlingAuthAction = true;
+      await _prepareAuthChange();
       await _authRepository.signIn(email: email, password: password);
       _firebaseSessionExists = true;
     } catch (error) {
@@ -105,6 +113,7 @@ class AuthViewModel extends ChangeNotifier {
       _currentUser = await _authRepository.syncProfile();
       _status = AuthStatus.authenticated;
       _errorMessage = null;
+      await _notifyProfileSynced();
       return true;
     } catch (error) {
       _status = AuthStatus.error;
@@ -123,6 +132,7 @@ class AuthViewModel extends ChangeNotifier {
 
     try {
       try {
+        await _prepareAuthChange();
         await _authRepository.signInWithGoogle();
         _firebaseSessionExists = true;
       } on GoogleAuthException catch (error) {
@@ -147,6 +157,7 @@ class AuthViewModel extends ChangeNotifier {
         _currentUser = await _authRepository.syncProfile();
         _status = AuthStatus.authenticated;
         _errorMessage = null;
+        await _notifyProfileSynced();
         return true;
       } catch (error) {
         _status = AuthStatus.error;
@@ -168,6 +179,7 @@ class AuthViewModel extends ChangeNotifier {
     _beginOperation();
     _handlingAuthAction = true;
     try {
+      await _prepareAuthChange();
       await _authRepository.register(
         displayName: displayName,
         email: email,
@@ -188,6 +200,7 @@ class AuthViewModel extends ChangeNotifier {
       _currentUser = await _authRepository.syncProfile();
       _status = AuthStatus.authenticated;
       _errorMessage = null;
+      await _notifyProfileSynced();
       return true;
     } catch (error) {
       _status = AuthStatus.error;
@@ -221,6 +234,7 @@ class AuthViewModel extends ChangeNotifier {
     try {
       _currentUser = await _authRepository.syncProfile();
       _status = AuthStatus.authenticated;
+      await _notifyProfileSynced();
     } catch (error) {
       _errorMessage = _messageForError(error);
       _status = AuthStatus.error;
@@ -300,6 +314,7 @@ class AuthViewModel extends ChangeNotifier {
     _handlingAuthAction = true;
 
     try {
+      await _prepareAuthChange();
       await _authRepository.signOut();
       _firebaseSessionExists = false;
       _currentUser = null;
@@ -320,6 +335,14 @@ class AuthViewModel extends ChangeNotifier {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
+  }
+
+  Future<void> _prepareAuthChange() async {
+    await _beforeAuthChange?.call();
+  }
+
+  Future<void> _notifyProfileSynced() async {
+    await _onProfileSynced?.call();
   }
 
   void _endOperation() {

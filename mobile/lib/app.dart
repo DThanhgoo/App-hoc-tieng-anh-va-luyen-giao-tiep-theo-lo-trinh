@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'core/config/app_config.dart';
 import 'core/network/api_client.dart';
+import 'core/routes/app_route_observer.dart';
 import 'core/routes/app_routes.dart';
 import 'core/routes/auth_gate.dart';
 import 'core/theme/app_theme.dart';
@@ -16,6 +18,14 @@ import 'features/auth/viewmodels/auth_viewmodel.dart';
 import 'features/home/repositories/api_home_repository.dart';
 import 'features/home/repositories/home_repository.dart';
 import 'features/home/viewmodels/home_viewmodel.dart';
+import 'features/notification/repositories/api_notification_repository.dart';
+import 'features/notification/repositories/notification_repository.dart';
+import 'features/notification/services/notification_service.dart';
+import 'features/notification/viewmodels/notification_viewmodel.dart';
+import 'features/leaderboard/repositories/leaderboard_repository.dart';
+import 'features/leaderboard/viewmodels/leaderboard_viewmodel.dart';
+import 'features/streak/repositories/streak_repository.dart';
+import 'features/streak/viewmodels/streak_viewmodel.dart';
 import 'features/speech/speech.dart';
 
 class EnglishLearningApp extends StatelessWidget {
@@ -56,6 +66,36 @@ class EnglishLearningApp extends StatelessWidget {
             apiClient: context.read<ApiClient>(),
           ),
         ),
+        Provider<StreakRepository>(
+          create: (context) => ApiStreakRepository(context.read<ApiClient>()),
+        ),
+        ChangeNotifierProvider<StreakViewModel>(
+          create: (context) =>
+              StreakViewModel(context.read<StreakRepository>()),
+        ),
+        Provider<LeaderboardRepository>(
+          create: (context) =>
+              ApiLeaderboardRepository(context.read<ApiClient>()),
+        ),
+        ChangeNotifierProvider<LeaderboardViewModel>(
+          create: (context) =>
+              LeaderboardViewModel(context.read<LeaderboardRepository>()),
+        ),
+        Provider<NotificationRepository>(
+          create: (context) =>
+              ApiNotificationRepository(context.read<ApiClient>()),
+        ),
+        Provider<NotificationService>(
+          create: (_) =>
+              FirebaseNotificationService(FirebaseMessaging.instance),
+        ),
+        ChangeNotifierProvider<NotificationViewModel>(
+          create: (context) => NotificationViewModel(
+            context.read<NotificationRepository>(),
+            context.read<NotificationService>(),
+            () => FirebaseAuth.instance.currentUser?.uid,
+          ),
+        ),
         if (customSpeechService != null)
           Provider<SpeechService>.value(value: customSpeechService!)
         else
@@ -65,7 +105,13 @@ class EnglishLearningApp extends StatelessWidget {
           ),
         ChangeNotifierProvider<AuthViewModel>(
           create: (context) {
-            final viewModel = AuthViewModel(context.read<AuthRepository>());
+            final viewModel = AuthViewModel(
+              context.read<AuthRepository>(),
+              beforeAuthChange: () =>
+                  context.read<NotificationViewModel>().prepareForAuthChange(),
+              onProfileSynced: () =>
+                  context.read<NotificationViewModel>().onProfileSynced(),
+            );
             unawaited(viewModel.start());
             return viewModel;
           },
@@ -78,8 +124,47 @@ class EnglishLearningApp extends StatelessWidget {
         title: config.appName,
         theme: AppTheme.lightTheme,
         onGenerateRoute: AppRouter.onGenerateRoute,
+        navigatorObservers: [appRouteObserver],
+        scaffoldMessengerKey: _scaffoldMessengerKey,
+        builder: (context, child) =>
+            _NotificationMessageHost(child: child ?? const SizedBox.shrink()),
         home: const AuthGate(),
       ),
     );
+  }
+}
+
+final GlobalKey<ScaffoldMessengerState> _scaffoldMessengerKey =
+    GlobalKey<ScaffoldMessengerState>();
+
+class _NotificationMessageHost extends StatefulWidget {
+  final Widget child;
+
+  const _NotificationMessageHost({required this.child});
+
+  @override
+  State<_NotificationMessageHost> createState() =>
+      _NotificationMessageHostState();
+}
+
+class _NotificationMessageHostState extends State<_NotificationMessageHost> {
+  String? _lastShownMessage;
+
+  @override
+  Widget build(BuildContext context) {
+    final authViewModel = context.watch<AuthViewModel>();
+    if (authViewModel.isAuthenticated) {
+      final message = context.watch<NotificationViewModel>().latestMessage;
+      final displayText = message?.displayText;
+      if (displayText != null && displayText != _lastShownMessage) {
+        _lastShownMessage = displayText;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _scaffoldMessengerKey.currentState?.showSnackBar(
+            SnackBar(content: Text(displayText)),
+          );
+        });
+      }
+    }
+    return widget.child;
   }
 }
