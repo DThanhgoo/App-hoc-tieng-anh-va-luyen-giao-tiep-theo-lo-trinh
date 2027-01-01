@@ -12,6 +12,8 @@ enum AuthStatus { initial, loading, authenticated, unauthenticated, error }
 
 class AuthViewModel extends ChangeNotifier {
   final AuthRepository _authRepository;
+  final Future<void> Function()? _beforeAuthChange;
+  final Future<void> Function()? _onProfileSynced;
 
   StreamSubscription<bool>? _authSubscription;
   AuthStatus _status = AuthStatus.initial;
@@ -22,8 +24,13 @@ class AuthViewModel extends ChangeNotifier {
   bool _isProfileLoading = false;
   bool _firebaseSessionExists = false;
   bool _handlingAuthAction = false;
+  int _authSessionGeneration = 0;
 
-  AuthViewModel(this._authRepository);
+  AuthViewModel(
+    this._authRepository, {
+    this._beforeAuthChange,
+    this._onProfileSynced,
+  });
 
   AuthStatus get status => _status;
   UserProfile? get currentUser => _currentUser;
@@ -49,18 +56,23 @@ class AuthViewModel extends ChangeNotifier {
 
   void _onAuthStateChanged(bool authenticated) {
     _firebaseSessionExists = authenticated;
-    if (_handlingAuthAction || _status == AuthStatus.loading) return;
+    if (_handlingAuthAction) return;
     if (!authenticated) {
+      _authSessionGeneration++;
       _currentUser = null;
       _errorMessage = null;
       _status = AuthStatus.unauthenticated;
+      _isLoading = false;
       notifyListeners();
+    } else if (_status == AuthStatus.loading) {
+      return;
     } else if (_status == AuthStatus.unauthenticated) {
       unawaited(syncProfile());
     }
   }
 
   Future<void> checkAuthState() async {
+    final generation = ++_authSessionGeneration;
     _status = AuthStatus.loading;
     _isLoading = true;
     _errorMessage = null;
@@ -68,64 +80,81 @@ class AuthViewModel extends ChangeNotifier {
 
     try {
       final authenticated = await _authRepository.isAuthenticated();
+      if (!_isCurrentAuthGeneration(generation)) return;
       _firebaseSessionExists = authenticated;
       if (authenticated) {
-        _currentUser = await _authRepository.syncProfile();
+        final profile = await _authRepository.syncProfile();
+        if (!_isCurrentAuthGeneration(generation)) return;
+        _currentUser = profile;
         _status = AuthStatus.authenticated;
+        await _notifyProfileSynced();
       } else {
         _currentUser = null;
         _status = AuthStatus.unauthenticated;
       }
     } catch (error) {
-      _errorMessage = _messageForError(error);
-      _status = AuthStatus.error;
+      if (_isCurrentAuthGeneration(generation)) {
+        _errorMessage = _messageForError(error);
+        _status = AuthStatus.error;
+      }
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (_isCurrentAuthGeneration(generation)) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
   }
 
   Future<bool> signIn({required String email, required String password}) async {
+    final generation = ++_authSessionGeneration;
     _beginOperation();
+    _handlingAuthAction = true;
 
     try {
-      _handlingAuthAction = true;
+      await _prepareAuthChange();
+      if (!_isCurrentAuthGeneration(generation)) return false;
       await _authRepository.signIn(email: email, password: password);
+      if (!_isCurrentAuthGeneration(generation)) return false;
       _firebaseSessionExists = true;
-    } catch (error) {
-      _firebaseSessionExists = false;
-      _status = AuthStatus.unauthenticated;
-      _errorMessage = _messageForError(error);
-      _endOperation();
-      _handlingAuthAction = false;
-      return false;
-    }
-
-    try {
-      _currentUser = await _authRepository.syncProfile();
+      final profile = await _authRepository.syncProfile();
+      if (!_isCurrentAuthGeneration(generation)) return false;
+      _currentUser = profile;
       _status = AuthStatus.authenticated;
       _errorMessage = null;
+      await _notifyProfileSynced();
       return true;
     } catch (error) {
-      _status = AuthStatus.error;
-      _errorMessage = _messageForError(error);
+      if (_isCurrentAuthGeneration(generation)) {
+        _status = _firebaseSessionExists
+            ? AuthStatus.error
+            : AuthStatus.unauthenticated;
+        if (!_firebaseSessionExists) _currentUser = null;
+        _errorMessage = _messageForError(error);
+      }
       return false;
     } finally {
-      _handlingAuthAction = false;
-      _endOperation();
+      if (_isCurrentAuthGeneration(generation)) {
+        _handlingAuthAction = false;
+        _endOperation();
+      }
     }
   }
 
   Future<bool> signInWithGoogle() async {
+    final generation = ++_authSessionGeneration;
     _isGoogleLoading = true;
     _beginOperation();
     _handlingAuthAction = true;
 
     try {
       try {
+        await _prepareAuthChange();
+        if (!_isCurrentAuthGeneration(generation)) return false;
         await _authRepository.signInWithGoogle();
+        if (!_isCurrentAuthGeneration(generation)) return false;
         _firebaseSessionExists = true;
       } on GoogleAuthException catch (error) {
+        if (!_isCurrentAuthGeneration(generation)) return false;
         if (error.failure == GoogleAuthFailure.cancelled) {
           _status = AuthStatus.unauthenticated;
           _errorMessage = null;
@@ -137,6 +166,7 @@ class AuthViewModel extends ChangeNotifier {
         _errorMessage = _messageForError(error);
         return false;
       } catch (error) {
+        if (!_isCurrentAuthGeneration(generation)) return false;
         _firebaseSessionExists = false;
         _status = AuthStatus.unauthenticated;
         _errorMessage = _messageForError(error);
@@ -144,19 +174,26 @@ class AuthViewModel extends ChangeNotifier {
       }
 
       try {
-        _currentUser = await _authRepository.syncProfile();
+        final profile = await _authRepository.syncProfile();
+        if (!_isCurrentAuthGeneration(generation)) return false;
+        _currentUser = profile;
         _status = AuthStatus.authenticated;
         _errorMessage = null;
+        await _notifyProfileSynced();
         return true;
       } catch (error) {
-        _status = AuthStatus.error;
-        _errorMessage = _messageForError(error);
+        if (_isCurrentAuthGeneration(generation)) {
+          _status = AuthStatus.error;
+          _errorMessage = _messageForError(error);
+        }
         return false;
       }
     } finally {
-      _handlingAuthAction = false;
-      _isGoogleLoading = false;
-      _endOperation();
+      if (_isCurrentAuthGeneration(generation)) {
+        _handlingAuthAction = false;
+        _isGoogleLoading = false;
+        _endOperation();
+      }
     }
   }
 
@@ -165,37 +202,39 @@ class AuthViewModel extends ChangeNotifier {
     required String email,
     required String password,
   }) async {
+    final generation = ++_authSessionGeneration;
     _beginOperation();
     _handlingAuthAction = true;
     try {
+      await _prepareAuthChange();
+      if (!_isCurrentAuthGeneration(generation)) return false;
       await _authRepository.register(
         displayName: displayName,
         email: email,
         password: password,
       );
+      if (!_isCurrentAuthGeneration(generation)) return false;
       _firebaseSessionExists = true;
-    } catch (error) {
-      _status = _firebaseSessionExists
-          ? AuthStatus.error
-          : AuthStatus.unauthenticated;
-      _errorMessage = _messageForError(error);
-      _handlingAuthAction = false;
-      _endOperation();
-      return false;
-    }
-
-    try {
-      _currentUser = await _authRepository.syncProfile();
+      final profile = await _authRepository.syncProfile();
+      if (!_isCurrentAuthGeneration(generation)) return false;
+      _currentUser = profile;
       _status = AuthStatus.authenticated;
       _errorMessage = null;
+      await _notifyProfileSynced();
       return true;
     } catch (error) {
-      _status = AuthStatus.error;
-      _errorMessage = _messageForError(error);
+      if (_isCurrentAuthGeneration(generation)) {
+        _status = _firebaseSessionExists
+            ? AuthStatus.error
+            : AuthStatus.unauthenticated;
+        _errorMessage = _messageForError(error);
+      }
       return false;
     } finally {
-      _handlingAuthAction = false;
-      _endOperation();
+      if (_isCurrentAuthGeneration(generation)) {
+        _handlingAuthAction = false;
+        _endOperation();
+      }
     }
   }
 
@@ -213,20 +252,28 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   Future<void> syncProfile() async {
+    final generation = ++_authSessionGeneration;
     _status = AuthStatus.loading;
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      _currentUser = await _authRepository.syncProfile();
+      final profile = await _authRepository.syncProfile();
+      if (!_isCurrentAuthGeneration(generation)) return;
+      _currentUser = profile;
       _status = AuthStatus.authenticated;
+      await _notifyProfileSynced();
     } catch (error) {
-      _errorMessage = _messageForError(error);
-      _status = AuthStatus.error;
+      if (_isCurrentAuthGeneration(generation)) {
+        _errorMessage = _messageForError(error);
+        _status = AuthStatus.error;
+      }
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (_isCurrentAuthGeneration(generation)) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -296,23 +343,31 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   Future<bool> signOut() async {
+    final generation = ++_authSessionGeneration;
     _beginOperation();
     _handlingAuthAction = true;
 
     try {
+      await _prepareAuthChange();
+      if (!_isCurrentAuthGeneration(generation)) return false;
       await _authRepository.signOut();
+      if (!_isCurrentAuthGeneration(generation)) return false;
       _firebaseSessionExists = false;
       _currentUser = null;
       _errorMessage = null;
       _status = AuthStatus.unauthenticated;
       return true;
     } catch (error) {
-      _errorMessage = _messageForError(error);
-      _status = AuthStatus.error;
+      if (_isCurrentAuthGeneration(generation)) {
+        _errorMessage = _messageForError(error);
+        _status = AuthStatus.error;
+      }
       return false;
     } finally {
-      _handlingAuthAction = false;
-      _endOperation();
+      if (_isCurrentAuthGeneration(generation)) {
+        _handlingAuthAction = false;
+        _endOperation();
+      }
     }
   }
 
@@ -322,10 +377,21 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> _prepareAuthChange() async {
+    await _beforeAuthChange?.call();
+  }
+
+  Future<void> _notifyProfileSynced() async {
+    await _onProfileSynced?.call();
+  }
+
   void _endOperation() {
     _isLoading = false;
     notifyListeners();
   }
+
+  bool _isCurrentAuthGeneration(int generation) =>
+      generation == _authSessionGeneration;
 
   String _messageForError(Object error) {
     if (error is ApiException) return error.message;

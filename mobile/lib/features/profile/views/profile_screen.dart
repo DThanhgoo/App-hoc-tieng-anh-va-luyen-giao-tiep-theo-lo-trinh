@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/routes/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_navigation_bar.dart';
 import '../../../core/widgets/app_scaffold.dart';
@@ -208,6 +209,36 @@ class _ProfileContent extends StatelessWidget {
                 ),
               ),
               onTap: isLoading ? null : onEdit,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            margin: EdgeInsets.zero,
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.local_fire_department_outlined),
+                  title: const Text('Chuỗi ngày học'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.streak),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.leaderboard_outlined),
+                  title: const Text('Bảng xếp hạng'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () =>
+                      Navigator.pushNamed(context, AppRoutes.leaderboard),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.notifications_outlined),
+                  title: const Text('Thông báo nhắc học'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () =>
+                      Navigator.pushNamed(context, AppRoutes.notifications),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 24),

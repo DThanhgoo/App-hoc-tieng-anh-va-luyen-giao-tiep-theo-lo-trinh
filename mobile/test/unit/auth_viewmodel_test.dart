@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roadmap/core/network/api_exception.dart';
 import 'package:roadmap/features/auth/models/google_auth_failure.dart';
@@ -47,6 +49,36 @@ void main() {
         expect(viewModel.currentUser?.displayName, 'Test User');
       },
     );
+
+    test('late profile sync cannot restore an account after logout', () async {
+      final delayedRepository = _DelayedSyncRepository();
+      var profileSyncCallbacks = 0;
+      final delayedViewModel = AuthViewModel(
+        delayedRepository,
+        onProfileSynced: () async {
+          profileSyncCallbacks++;
+        },
+      );
+
+      final checking = delayedViewModel.checkAuthState();
+      await delayedRepository.syncStarted.future;
+      expect(await delayedViewModel.signOut(), isTrue);
+      delayedRepository.profile.complete(
+        const UserProfile(
+          id: 1,
+          displayName: 'Previous account',
+          email: 'previous@example.test',
+          level: 'A1',
+          dailyGoalMinutes: 15,
+        ),
+      );
+      await checking;
+
+      expect(delayedViewModel.status, AuthStatus.unauthenticated);
+      expect(delayedViewModel.currentUser, isNull);
+      expect(profileSyncCallbacks, 0);
+      delayedViewModel.dispose();
+    });
 
     test('syncProfile updates user state to authenticated', () async {
       await viewModel.syncProfile();
@@ -208,6 +240,28 @@ class _SyncFailureRepository extends StubAuthRepository {
       code: 'NETWORK_ERROR',
       message: 'Không thể kết nối mạng.',
     );
+  }
+}
+
+class _DelayedSyncRepository extends StubAuthRepository {
+  final Completer<void> syncStarted = Completer<void>();
+  final Completer<UserProfile> profile = Completer<UserProfile>();
+
+  _DelayedSyncRepository()
+    : super(
+        initialUser: const UserProfile(
+          id: 1,
+          displayName: 'Previous account',
+          email: 'previous@example.test',
+          level: 'A1',
+          dailyGoalMinutes: 15,
+        ),
+      );
+
+  @override
+  Future<UserProfile> syncProfile() {
+    if (!syncStarted.isCompleted) syncStarted.complete();
+    return profile.future;
   }
 }
 
