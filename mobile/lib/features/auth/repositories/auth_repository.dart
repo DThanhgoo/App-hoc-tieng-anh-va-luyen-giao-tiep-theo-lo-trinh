@@ -6,6 +6,7 @@ abstract class AuthRepository {
   Future<String?> getIdToken();
   Future<bool> isAuthenticated();
   Future<void> signIn({required String email, required String password});
+  Future<void> signInWithGoogle();
   Future<void> register({
     required String displayName,
     required String email,

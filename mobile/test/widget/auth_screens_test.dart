@@ -8,6 +8,12 @@ import 'package:roadmap/features/auth/views/login_screen.dart';
 import 'package:roadmap/features/auth/views/register_screen.dart';
 
 void main() {
+  testWidgets('login offers Google sign-in', (tester) async {
+    await tester.pumpWidget(_testApp(const LoginScreen()));
+
+    expect(find.text('Đăng nhập bằng Google'), findsOneWidget);
+  });
+
   testWidgets('login validates empty email and password', (tester) async {
     await tester.pumpWidget(_testApp(const LoginScreen()));
     await tester.ensureVisible(find.text('Đăng nhập'));

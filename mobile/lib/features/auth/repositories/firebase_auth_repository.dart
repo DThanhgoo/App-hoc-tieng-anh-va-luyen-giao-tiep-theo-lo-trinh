@@ -31,6 +31,9 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> signInWithGoogle() => authService.signInWithGoogle();
+
+  @override
   Future<void> register({
     required String displayName,
     required String email,

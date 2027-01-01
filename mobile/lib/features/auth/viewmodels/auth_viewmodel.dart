@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../core/network/api_exception.dart';
+import '../models/google_auth_failure.dart';
 import '../models/user_profile.dart';
 import '../repositories/auth_repository.dart';
 
@@ -17,6 +18,7 @@ class AuthViewModel extends ChangeNotifier {
   UserProfile? _currentUser;
   String? _errorMessage;
   bool _isLoading = false;
+  bool _isGoogleLoading = false;
   bool _isProfileLoading = false;
   bool _firebaseSessionExists = false;
   bool _handlingAuthAction = false;
@@ -27,6 +29,7 @@ class AuthViewModel extends ChangeNotifier {
   UserProfile? get currentUser => _currentUser;
   String? get errorMessage => _errorMessage;
   bool get isLoading => _isLoading || _status == AuthStatus.loading;
+  bool get isGoogleLoading => _isGoogleLoading;
   bool get isProfileLoading => _isProfileLoading;
   bool get canSignOut => _firebaseSessionExists;
   bool get isAuthenticated =>
@@ -84,6 +87,7 @@ class AuthViewModel extends ChangeNotifier {
 
   Future<bool> signIn({required String email, required String password}) async {
     _beginOperation();
+
     try {
       _handlingAuthAction = true;
       await _authRepository.signIn(email: email, password: password);
@@ -108,6 +112,50 @@ class AuthViewModel extends ChangeNotifier {
       return false;
     } finally {
       _handlingAuthAction = false;
+      _endOperation();
+    }
+  }
+
+  Future<bool> signInWithGoogle() async {
+    _isGoogleLoading = true;
+    _beginOperation();
+    _handlingAuthAction = true;
+
+    try {
+      try {
+        await _authRepository.signInWithGoogle();
+        _firebaseSessionExists = true;
+      } on GoogleAuthException catch (error) {
+        if (error.failure == GoogleAuthFailure.cancelled) {
+          _status = AuthStatus.unauthenticated;
+          _errorMessage = null;
+          return false;
+        }
+
+        _firebaseSessionExists = false;
+        _status = AuthStatus.unauthenticated;
+        _errorMessage = _messageForError(error);
+        return false;
+      } catch (error) {
+        _firebaseSessionExists = false;
+        _status = AuthStatus.unauthenticated;
+        _errorMessage = _messageForError(error);
+        return false;
+      }
+
+      try {
+        _currentUser = await _authRepository.syncProfile();
+        _status = AuthStatus.authenticated;
+        _errorMessage = null;
+        return true;
+      } catch (error) {
+        _status = AuthStatus.error;
+        _errorMessage = _messageForError(error);
+        return false;
+      }
+    } finally {
+      _handlingAuthAction = false;
+      _isGoogleLoading = false;
       _endOperation();
     }
   }
@@ -281,6 +329,16 @@ class AuthViewModel extends ChangeNotifier {
 
   String _messageForError(Object error) {
     if (error is ApiException) return error.message;
+    if (error is GoogleAuthException) {
+      return switch (error.failure) {
+        GoogleAuthFailure.cancelled => '',
+        GoogleAuthFailure.configuration => 'Google Sign-In chưa được cấu hình đầy đủ. Hãy kiểm tra OAuth client và SHA-1 Android.',
+        GoogleAuthFailure.unavailable =>
+          'Không thể mở màn hình đăng nhập Google. Vui lòng thử lại.',
+        GoogleAuthFailure.unknown =>
+          'Không thể đăng nhập bằng Google. Vui lòng thử lại.',
+      };
+    }
     if (error is FirebaseAuthException) {
       switch (error.code) {
         case 'invalid-email':
@@ -289,8 +347,9 @@ class AuthViewModel extends ChangeNotifier {
           return 'Tài khoản này đã bị vô hiệu hóa.';
         case 'user-not-found':
         case 'wrong-password':
-        case 'invalid-credential':
           return 'Email hoặc mật khẩu không chính xác.';
+        case 'invalid-credential':
+          return 'Thông tin xác thực không hợp lệ. Vui lòng thử lại.';
         case 'email-already-in-use':
           return 'Email này đã được đăng ký.';
         case 'weak-password':
@@ -300,7 +359,7 @@ class AuthViewModel extends ChangeNotifier {
         case 'too-many-requests':
           return 'Bạn đã thử quá nhiều lần. Vui lòng thử lại sau.';
         case 'operation-not-allowed':
-          return 'Phương thức email/mật khẩu chưa được bật trên Firebase.';
+          return 'Phương thức đăng nhập này chưa được bật trên Firebase.';
         default:
           return 'Không thể xác thực tài khoản. Vui lòng thử lại.';
       }

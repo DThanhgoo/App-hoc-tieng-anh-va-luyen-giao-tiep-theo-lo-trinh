@@ -29,11 +29,20 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _submit() async {
+    if (context.read<AuthViewModel>().isLoading) return;
     if (!_formKey.currentState!.validate()) return;
     final succeeded = await context.read<AuthViewModel>().signIn(
       email: _emailController.text.trim(),
       password: _passwordController.text,
     );
+    if (succeeded && mounted) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
+  }
+
+  Future<void> _signInWithGoogle() async {
+    if (context.read<AuthViewModel>().isLoading) return;
+    final succeeded = await context.read<AuthViewModel>().signInWithGoogle();
     if (succeeded && mounted) {
       Navigator.of(context).popUntil((route) => route.isFirst);
     }
@@ -132,8 +141,55 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 20),
                           PrimaryButton(
                             text: 'Đăng nhập',
-                            isLoading: authViewModel.isLoading,
-                            onPressed: _submit,
+                            isLoading:
+                                authViewModel.isLoading &&
+                                !authViewModel.isGoogleLoading,
+                            onPressed: authViewModel.isLoading ? null : _submit,
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              const Expanded(child: Divider()),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
+                                child: Text(
+                                  'HOẶC',
+                                  style: Theme.of(context).textTheme.labelSmall
+                                      ?.copyWith(color: AppColors.subtext),
+                                ),
+                              ),
+                              const Expanded(child: Divider()),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          OutlinedButton(
+                            onPressed: authViewModel.isLoading
+                                ? null
+                                : _signInWithGoogle,
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size.fromHeight(48),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: authViewModel.isGoogleLoading
+                                ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(Icons.g_mobiledata, size: 26),
+                                      SizedBox(width: 8),
+                                      Text('Đăng nhập bằng Google'),
+                                    ],
+                                  ),
                           ),
                         ],
                       ),

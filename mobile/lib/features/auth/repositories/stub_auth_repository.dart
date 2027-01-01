@@ -40,6 +40,17 @@ class StubAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> signInWithGoogle() async {
+    _currentUser = const UserProfile(
+      id: 1,
+      displayName: 'Google Test User',
+      email: 'google-test@example.test',
+      dailyGoalMinutes: 15,
+    );
+    _token = 'test_bearer_token';
+  }
+
+  @override
   Future<void> register({
     required String displayName,
     required String email,
