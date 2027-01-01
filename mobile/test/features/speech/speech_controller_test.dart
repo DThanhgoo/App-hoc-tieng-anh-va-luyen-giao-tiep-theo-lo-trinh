@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roadmap/features/speech/speech.dart';
 
@@ -174,5 +175,71 @@ void main() {
       expect(service.stopSpeakingCallCount, 1);
       expect(service.disposeCallCount, 1);
     });
+
+    test(
+      'resets listening and speaking UI state when app pauses to background',
+      () async {
+        final service = MockSpeechService(
+          currentPermission: SpeechPermissionStatus.granted,
+          autoCompleteStt: false,
+          autoCompleteTts: false,
+        );
+        final controller = SpeechController(service: service);
+        addTearDown(controller.dispose);
+
+        await controller.startListening();
+        expect(controller.isListening, isTrue);
+
+        controller.didChangeAppLifecycleState(AppLifecycleState.paused);
+        await Future<void>.delayed(Duration.zero);
+
+        expect(controller.isListening, isFalse);
+        expect(controller.status, SpeechStatus.idle);
+        expect(service.cancelListeningCallCount, greaterThanOrEqualTo(1));
+
+        await controller.speak('Hello background test');
+        expect(controller.isSpeaking, isTrue);
+
+        controller.didChangeAppLifecycleState(AppLifecycleState.inactive);
+        await Future<void>.delayed(Duration.zero);
+
+        expect(controller.isSpeaking, isFalse);
+        expect(controller.status, SpeechStatus.idle);
+        expect(service.stopSpeakingCallCount, greaterThanOrEqualTo(1));
+      },
+    );
+
+    test(
+      'resets listening and speaking UI state when app pauses to background',
+      () async {
+        final service = MockSpeechService(
+          currentPermission: SpeechPermissionStatus.granted,
+          autoCompleteStt: false,
+          autoCompleteTts: false,
+        );
+        final controller = SpeechController(service: service);
+        addTearDown(controller.dispose);
+
+        await controller.startListening();
+        expect(controller.isListening, isTrue);
+
+        controller.didChangeAppLifecycleState(AppLifecycleState.paused);
+        await Future<void>.delayed(Duration.zero);
+
+        expect(controller.isListening, isFalse);
+        expect(controller.status, SpeechStatus.idle);
+        expect(service.cancelListeningCallCount, greaterThanOrEqualTo(1));
+
+        await controller.speak('Hello background test');
+        expect(controller.isSpeaking, isTrue);
+
+        controller.didChangeAppLifecycleState(AppLifecycleState.inactive);
+        await Future<void>.delayed(Duration.zero);
+
+        expect(controller.isSpeaking, isFalse);
+        expect(controller.status, SpeechStatus.idle);
+        expect(service.stopSpeakingCallCount, greaterThanOrEqualTo(1));
+      },
+    );
   });
 }

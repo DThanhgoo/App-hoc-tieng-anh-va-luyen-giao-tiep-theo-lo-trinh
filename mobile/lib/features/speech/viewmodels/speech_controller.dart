@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import '../models/speech_models.dart';
 import '../services/speech_service.dart';
@@ -10,7 +10,7 @@ import '../services/speech_service.dart';
 /// - On-demand microphone permission request with safe denied/unsupported handling.
 /// - Editable transcript callback so users can review/edit before sending.
 /// - Lifecycle cleanup on [dispose]; never logs private voice transcripts.
-class SpeechController extends ChangeNotifier {
+class SpeechController extends ChangeNotifier with WidgetsBindingObserver {
   final SpeechService _service;
   final bool ownsService;
 
@@ -20,10 +20,32 @@ class SpeechController extends ChangeNotifier {
   String? _speakingText;
   SpeechError? _error;
   bool _isDisposed = false;
+  bool _observerAttached = false;
   bool _receivedSpeechThisSession = false;
   bool _hadErrorThisSession = false;
 
-  SpeechController({required this._service, this.ownsService = false});
+  SpeechController({required this._service, this.ownsService = false}) {
+    _attachLifecycleObserverIfPossible();
+  }
+
+  void _attachLifecycleObserverIfPossible() {
+    if (_observerAttached || _isDisposed) return;
+    try {
+      WidgetsBinding.instance.addObserver(this);
+      _observerAttached = true;
+    } catch (_) {
+      // Safe no-op in pure unit tests without WidgetsBinding.
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      stopAll();
+    }
+  }
 
   SpeechStatus get status => _status;
   SpeechPermissionStatus get permissionStatus => _permissionStatus;
@@ -316,6 +338,14 @@ class SpeechController extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
+    if (_observerAttached) {
+      try {
+        WidgetsBinding.instance.removeObserver(this);
+      } catch (_) {
+        // Ignore if binding is already torn down.
+      }
+      _observerAttached = false;
+    }
     _service.cancelListening();
     _service.stopSpeaking();
     if (ownsService) {
