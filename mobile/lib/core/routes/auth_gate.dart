@@ -31,9 +31,24 @@ class AuthGate extends StatelessWidget {
             return const HomeScreen();
           case AuthStatus.error:
             return Scaffold(
-              body: ErrorView(
-                message: 'Không thể kiểm tra trạng thái đăng nhập. Vui lòng thử lại.',
-                onRetry: authViewModel.checkAuthState,
+              body: SafeArea(
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: ErrorView(
+                        message: authViewModel.errorMessage ?? 'Không thể kiểm tra trạng thái đăng nhập. Vui lòng thử lại.',
+                        onRetry: authViewModel.checkAuthState,
+                      ),
+                    ),
+                    if (authViewModel.canSignOut)
+                      TextButton(
+                        onPressed: authViewModel.isLoading
+                            ? null
+                            : authViewModel.signOut,
+                        child: const Text('Đăng xuất'),
+                      ),
+                  ],
+                ),
               ),
             );
         }

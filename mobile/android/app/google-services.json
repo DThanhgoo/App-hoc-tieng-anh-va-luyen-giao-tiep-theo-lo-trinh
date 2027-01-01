@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "398701450497",
+    "project_id": "english-roadmap-46b18",
+    "storage_bucket": "english-roadmap-46b18.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:398701450497:android:fa823da5f4d426ddd2f700",
+        "android_client_info": {
+          "package_name": "com.englishlearning.roadmap"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "398701450497-v2fhaag5esm7m71v1jcivl3s67pg8o66.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.englishlearning.roadmap",
+            "certificate_hash": "9d54e206f27dcfa9e0d9be126d8fc02cd68988fe"
+          }
+        },
+        {
+          "client_id": "398701450497-0ohf9b6k493rpj5coubus5agn7sf3cdr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyADW_2XDcki4XNizziMafZvA4i2v29BI9U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "398701450497-0ohf9b6k493rpj5coubus5agn7sf3cdr.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
