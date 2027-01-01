@@ -6,8 +6,6 @@ import 'package:provider/provider.dart';
 
 import '../../../core/widgets/app_scaffold.dart';
 import '../../auth/viewmodels/auth_viewmodel.dart';
-import '../../auth/repositories/auth_repository.dart';
-import '../../auth/repositories/stub_auth_repository.dart';
 import '../../roadmap/views/learning_page.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -61,7 +59,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthViewModel>();
-    final stub = context.read<AuthRepository?>() is StubAuthRepository;
     return AppScaffold(
       title: 'Thiết lập lộ trình',
       body: ListView(
@@ -106,15 +103,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 }),
               ),
             ),
-          if (stub)
-            const Text(
-              'Dữ liệu demo cục bộ — chưa kết nối máy chủ. Trình độ chỉ lưu trong phiên này.',
-            ),
           if (auth.status == AuthStatus.error)
             const Text('Chưa lưu được. Hãy kiểm tra kết nối rồi thử lại.'),
           const SizedBox(height: 16),
           PrimaryButton(
-            text: stub ? 'Tiếp tục bản demo' : 'Xác nhận trình độ',
+            text: 'Xác nhận trình độ',
             isLoading: auth.isLoading,
             onPressed: level == null ? null : save,
           ),

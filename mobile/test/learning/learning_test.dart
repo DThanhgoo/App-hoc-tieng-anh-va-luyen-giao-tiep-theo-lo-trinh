@@ -8,6 +8,10 @@ import 'package:roadmap/core/network/api_exception.dart';
 import 'package:roadmap/core/routes/app_routes.dart';
 import 'package:roadmap/features/auth/models/user_profile.dart';
 import 'package:roadmap/features/auth/repositories/auth_repository.dart';
+import 'package:roadmap/features/auth/repositories/firebase_auth_repository.dart';
+import 'package:roadmap/features/auth/services/firebase_auth_service.dart';
+import 'package:roadmap/features/speech/speech.dart';
+import 'package:roadmap/features/vocabulary/views/flashcards.dart';
 import 'package:roadmap/features/auth/viewmodels/auth_viewmodel.dart';
 import 'package:roadmap/features/onboarding/views/onboarding_screen.dart';
 import 'package:roadmap/features/lesson/views/lesson_screen.dart';
@@ -18,10 +22,23 @@ import 'package:roadmap/features/roadmap/models/learning_models.dart';
 import 'package:roadmap/features/roadmap/repositories/learning_repository.dart';
 import 'package:roadmap/features/roadmap/views/roadmap_screen.dart';
 
+class TestFirebase extends Fake implements FirebaseAuthService {}
+
 class FakeApi extends Fake implements ApiClient {
   final responses = <String, dynamic>{};
   final calls = <String>[];
   Object? sent;
+  @override
+  Future<dynamic> put(
+    String path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    dynamic options,
+  }) async {
+    sent = data;
+    return get(path);
+  }
+
   @override
   Future<dynamic> get(
     String path, {
@@ -269,6 +286,88 @@ void main() {
     await t.pageBack();
     await t.pumpAndSettle();
     expect(find.text('Tiếp tục • Lesson 2'), findsOneWidget);
+  });
+  test('FirebaseAuthRepository gửi PUT và đồng bộ hồ sơ từ phản hồi', () async {
+    api.responses['/me/learning-profile'] = {
+      'id': 3,
+      'displayName': 'Test',
+      'email': '',
+      'dailyGoalMinutes': 20,
+      'level': 'A2',
+    };
+    final vm = AuthViewModel(
+      FirebaseAuthRepository(authService: TestFirebase(), apiClient: api),
+    );
+    await vm.updateLearningProfile(
+      level: 'A2',
+      source: 'PLACEMENT',
+      dailyGoalMinutes: 20,
+    );
+    expect(api.calls, ['/me/learning-profile']);
+    expect(api.sent, {
+      'level': 'A2',
+      'source': 'PLACEMENT',
+      'dailyGoalMinutes': 20,
+    });
+    expect(vm.currentUser?.level, 'A2');
+    expect(vm.isAuthenticated, isTrue);
+    vm.dispose();
+  });
+  testWidgets('Không có thẻ vẫn đóng được', (t) async {
+    await show(t, const Flashcards([]));
+    expect(find.text('Chưa có từ vựng'), findsOneWidget);
+    expect(find.byType(CloseButton), findsOneWidget);
+    expect(find.text('Nghe phát âm'), findsNothing);
+  });
+  testWidgets('Phát từ tiếng Anh, dừng, đổi thẻ, rời màn hình', (t) async {
+    final speech = MockSpeechService(autoCompleteTts: false);
+    final words = (await repo.lesson(1)).words;
+    await show(
+      t,
+      Provider<SpeechService>.value(value: speech, child: Flashcards(words)),
+    );
+    await tap(t, 'Chạm để lật thẻ');
+    await tap(t, 'Nghe phát âm');
+    expect(speech.lastSpokenText, 'book');
+    expect(speech.lastSpokenLocale, 'en-US');
+    await tap(t, 'Dừng phát âm');
+    expect(speech.isCurrentlySpeaking, isFalse);
+    await tap(t, 'Nghe phát âm');
+    await t.tap(find.byTooltip('Thẻ sau'));
+    await t.pumpAndSettle();
+    expect(speech.isCurrentlySpeaking, isFalse);
+    await tap(t, 'Nghe phát âm');
+    expect(speech.lastSpokenText, 'hello');
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await t.pumpAndSettle();
+    expect(speech.isCurrentlySpeaking, isFalse);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await t.pumpAndSettle();
+    await tap(t, 'Nghe phát âm');
+    expect(speech.isCurrentlySpeaking, isTrue);
+    await t.pumpWidget(const SizedBox());
+    expect(speech.isCurrentlySpeaking, isFalse);
+    expect(speech.disposeCallCount, 0);
+  });
+  testWidgets('Thiếu engine vẫn lật thẻ được', (t) async {
+    await show(t, Flashcards((await repo.lesson(1)).words));
+    await tap(t, 'Nghe phát âm');
+    expect(find.byType(SpeechErrorBanner), findsOneWidget);
+    await tap(t, 'Chạm để lật thẻ');
+    expect(find.text('đặt phòng'), findsOneWidget);
+  });
+  testWidgets('Chuyển mã bài khác 1 cho Listening', (t) async {
+    api.responses['/lessons/37'] = {
+      ...api.responses['/lessons/1'] as Json,
+      'id': 37,
+    };
+    await show(t, const LessonScreen(lessonId: 37));
+    await tap(t, 'Luyện nghe');
+    expect(
+      t.widget<ListeningScreen>(find.byType(ListeningScreen)).lessonId,
+      37,
+    );
+    expect(api.calls, contains('/lessons/37/listening'));
   });
   testWidgets('Lật thẻ, đổi thẻ, luyện nghe đúng ID', (t) async {
     await show(t, const LessonScreen(lessonId: 1));
