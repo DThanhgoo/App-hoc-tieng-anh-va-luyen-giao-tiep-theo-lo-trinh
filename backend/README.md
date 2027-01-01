@@ -80,6 +80,22 @@ Do not use `docker compose down -v`, Flyway clean/repair, or any database reset 
 
 ## Tests
 
+### Mốc tích hợp học tập
+
+Sau khi đồng bộ hồ sơ với `POST /api/v1/me/sync`, dùng Firebase ID token
+trên các request sau:
+
+1. `PUT /api/v1/me/learning-profile` với
+   `{"level":"A1","source":"SELF_SELECTED","dailyGoalMinutes":15}`.
+2. `GET /api/v1/roadmap` và `GET /api/v1/me/progress`.
+3. Lấy ID bài có trạng thái `AVAILABLE` từ lộ trình rồi gọi
+   `GET /api/v1/lessons/{lessonId}`.
+
+Ba API đọc trả `409 LEVEL_REQUIRED` nếu hồ sơ chưa chọn trình độ.
+Chi tiết bài khóa hoặc bài thuộc trình độ khác trả `403 LESSON_LOCKED`.
+Tiến độ đọc từ `user_progress` theo trình độ hiện tại. Việc tạo lượt kiểm
+tra đầu vào và ghi tiến độ từ bài nộp thuộc các mốc tiếp theo.
+
 Run the normal Maven suite:
 
 ```powershell
