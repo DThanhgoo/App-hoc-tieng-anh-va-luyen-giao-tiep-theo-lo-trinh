@@ -153,17 +153,35 @@ class _NotificationMessageHostState extends State<_NotificationMessageHost> {
   @override
   Widget build(BuildContext context) {
     final authViewModel = context.watch<AuthViewModel>();
-    if (authViewModel.isAuthenticated) {
-      final message = context.watch<NotificationViewModel>().latestMessage;
-      final displayText = message?.displayText;
-      if (displayText != null && displayText != _lastShownMessage) {
-        _lastShownMessage = displayText;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          _scaffoldMessengerKey.currentState?.showSnackBar(
-            SnackBar(content: Text(displayText)),
-          );
-        });
-      }
+    if (!authViewModel.isAuthenticated) {
+      _lastShownMessage = null;
+      return widget.child;
+    }
+
+    final notificationViewModel = context.watch<NotificationViewModel>();
+    final message = notificationViewModel.latestMessage;
+    final displayText = message?.displayText;
+    if (!notificationViewModel.isOptedIn ||
+        !notificationViewModel.isRegistered ||
+        displayText == null) {
+      _lastShownMessage = null;
+    } else if (displayText != _lastShownMessage) {
+      _lastShownMessage = displayText;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !context.read<AuthViewModel>().isAuthenticated) {
+          return;
+        }
+        final currentNotificationViewModel = context
+            .read<NotificationViewModel>();
+        if (!currentNotificationViewModel.isOptedIn ||
+            !currentNotificationViewModel.isRegistered ||
+            !identical(currentNotificationViewModel.latestMessage, message)) {
+          return;
+        }
+        _scaffoldMessengerKey.currentState?.showSnackBar(
+          SnackBar(content: Text(displayText)),
+        );
+      });
     }
     return widget.child;
   }

@@ -51,9 +51,13 @@ class _NotificationScreenState extends State<NotificationScreen>
           Card(
             child: SwitchListTile(
               value: viewModel.isRegistered,
-              onChanged: viewModel.isSyncing
+              onChanged: viewModel.isSyncing && !viewModel.isOptedIn
                   ? null
                   : (enabled) {
+                      if (viewModel.isOptedIn && !viewModel.isRegistered) {
+                        viewModel.disableReminders();
+                        return;
+                      }
                       if (enabled) {
                         viewModel.enableReminders();
                       } else {

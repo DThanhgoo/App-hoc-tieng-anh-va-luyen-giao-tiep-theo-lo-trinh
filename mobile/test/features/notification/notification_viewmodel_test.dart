@@ -15,18 +15,25 @@ void main() {
   late _FakeNotificationService service;
   late String? userId;
   late NotificationViewModel viewModel;
+  late Future<SharedPreferences> Function() loadPreferences;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+    loadPreferences = SharedPreferences.getInstance;
     repository = _FakeNotificationRepository();
     service = _FakeNotificationService();
     userId = 'user-1';
-    viewModel = NotificationViewModel(repository, service, () => userId);
+    viewModel = NotificationViewModel(
+      repository,
+      service,
+      () => userId,
+      loadPreferences: () => loadPreferences(),
+    );
   });
 
   tearDown(() {
     viewModel.dispose();
-    service.dispose();
+    return service.dispose();
   });
 
   test(
@@ -104,6 +111,33 @@ void main() {
   );
 
   test(
+    'account switch ignores token refresh until new consent is loaded',
+    () async {
+      await viewModel.onProfileSynced();
+      await viewModel.enableReminders();
+      await viewModel.prepareForAuthChange();
+
+      final preferencesGate = Completer<SharedPreferences>();
+      loadPreferences = () => preferencesGate.future;
+      userId = 'user-2';
+      final profileSync = viewModel.onProfileSynced();
+      service.emitToken('device-token-2');
+      await Future<void>.delayed(Duration.zero);
+
+      expect(viewModel.isProfileReady, isFalse);
+      expect(viewModel.isOptedIn, isFalse);
+      expect(repository.registeredTokens, ['device-token-1']);
+
+      preferencesGate.complete(await SharedPreferences.getInstance());
+      await profileSync;
+      expect(viewModel.isProfileReady, isTrue);
+      expect(viewModel.isOptedIn, isFalse);
+      expect(viewModel.isRegistered, isFalse);
+      expect(repository.registeredTokens, ['device-token-1']);
+    },
+  );
+
+  test(
     'cleanup failures are surfaced but do not throw during auth change',
     () async {
       await viewModel.onProfileSynced();
@@ -118,9 +152,54 @@ void main() {
     },
   );
 
+  test('opt-out during registration removes the late token', () async {
+    repository.registrationStarted = Completer<void>();
+    repository.registrationGate = Completer<void>();
+    await viewModel.onProfileSynced();
+
+    final enabling = viewModel.enableReminders();
+    await repository.registrationStarted!.future;
+    final disabling = viewModel.disableReminders();
+    repository.registrationGate!.complete();
+    await Future.wait([enabling, disabling]);
+
+    expect(repository.registeredTokens, ['device-token-1']);
+    expect(repository.removedTokens, ['device-token-1']);
+    expect(viewModel.isOptedIn, isFalse);
+    expect(viewModel.isRegistered, isFalse);
+    expect(viewModel.needsCleanup, isFalse);
+  });
+
+  test(
+    'logout waits for pending registration before switching accounts',
+    () async {
+      repository.registrationStarted = Completer<void>();
+      repository.registrationGate = Completer<void>();
+      await viewModel.onProfileSynced();
+
+      final enabling = viewModel.enableReminders();
+      await repository.registrationStarted!.future;
+      final preparingLogout = viewModel.prepareForAuthChange();
+      repository.registrationGate!.complete();
+      await preparingLogout;
+
+      userId = 'user-2';
+      await viewModel.onProfileSynced();
+      await enabling;
+
+      expect(repository.registeredTokens, ['device-token-1']);
+      expect(repository.removedTokens, ['device-token-1']);
+      expect(viewModel.isProfileReady, isTrue);
+      expect(viewModel.isOptedIn, isFalse);
+      expect(viewModel.isRegistered, isFalse);
+    },
+  );
+
   test(
     'foreground notification content is exposed without logging payloads',
     () async {
+      await viewModel.onProfileSynced();
+      await viewModel.enableReminders();
       service.emitForeground(
         const NotificationMessage(title: 'Nhắc học', body: 'Tiếp tục bài học'),
       );
@@ -132,16 +211,53 @@ void main() {
       );
     },
   );
+
+  test('foreground messages are ignored after opt-out and logout', () async {
+    const message = NotificationMessage(
+      title: 'Nhắc học',
+      body: 'Tiếp tục bài học',
+    );
+    await viewModel.onProfileSynced();
+    await viewModel.enableReminders();
+    await viewModel.disableReminders();
+    service.emitForeground(message);
+    await Future<void>.delayed(Duration.zero);
+    expect(viewModel.latestMessage, isNull);
+
+    await viewModel.enableReminders();
+    await viewModel.prepareForAuthChange();
+    userId = null;
+    service.emitForeground(message);
+    await Future<void>.delayed(Duration.zero);
+    expect(viewModel.latestMessage, isNull);
+
+    userId = 'user-2';
+    await viewModel.onProfileSynced();
+    service.emitForeground(message);
+    await Future<void>.delayed(Duration.zero);
+    expect(viewModel.latestMessage, isNull);
+    expect(viewModel.isRegistered, isFalse);
+  });
 }
 
 class _FakeNotificationRepository implements NotificationRepository {
   final List<String> registeredTokens = [];
   final List<String> removedTokens = [];
+  Completer<void>? registrationStarted;
+  Completer<void>? registrationGate;
   Object? registrationFailure;
   Object? unregistrationFailure;
 
   @override
   Future<void> registerDeviceToken(String token) async {
+    final gate = registrationGate;
+    if (gate != null) {
+      final started = registrationStarted;
+      if (started != null && !started.isCompleted) {
+        started.complete();
+      }
+      await gate.future;
+    }
     if (registrationFailure case final error?) throw error;
     registeredTokens.add(token);
   }
