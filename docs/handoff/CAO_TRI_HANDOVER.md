@@ -1,42 +1,40 @@
 # Bàn giao Learning • Nguyễn Cao Trí • 02/01/2027
 
-Nhánh local caotri theo yêu cầu Trí, nền origin/develop tại b2947d8. Tài liệu nhóm dùng feature/cao-tri-learning. Chưa đổi tên, commit, push hoặc mở PR. Mục tiêu demo trước 03/01. Không sửa file dùng chung.
+[PR #6](https://github.com/DThanhgoo/App-hoc-tieng-anh-va-luyen-giao-tiep-theo-lo-trinh/pull/6) từ feature/cao-tri-learning vào develop. Đã yêu cầu DThanhgoo (Nguyễn Doãn Thành) review. Không tự merge PR.
 
-## Phạm vi và nghiệm thu
+Đã tích hợp develop f385dcf bằng d31604c, không xung đột. Commit Flutter 95c106f. Tại mốc bàn giao code và dữ liệu trước commit báo cáo, SHA local và remote cùng là 2aad407625913a6b9358d264df4f11f595f6b794. SHA mới nhất xem tab Commits của PR.
 
-Các đường dẫn dưới đây tính từ mobile/lib/features. Đã thay 6 màn khung trong views, bổ sung model, repository, ViewModel và widget trong phạm vi Learning. Không xóa file.
+## Trạng thái nghiệm thu
 
-| Task | Trạng thái | File và bằng chứng | Còn thiếu |
+Các file dưới đây nằm trong mobile/lib/features. P0 đã có frontend và kiểm thử độc lập, chưa nghiệm thu trên hệ thống thật.
+
+| ID | Trạng thái | Hành vi và file | Chờ tích hợp |
 |---|---|---|---|
-| LR-01 | PARTIAL | onboarding/views/placement_screen.dart và quiz/views/quiz_screen.dart dùng chung, kiểm thử đủ 20 câu, nhận đề xuất, từ chối 19 câu | GET /placement/questions và POST /placement/attempts thật |
-| LR-02 | PARTIAL | onboarding/views/onboarding_screen.dart, kiểm thử chọn mục tiêu và hai nguồn, lưu thất bại, thử lại | PUT /me/learning-profile thật và đăng nhập lại |
-| LR-03 | PARTIAL | roadmap/views/roadmap_screen.dart, sắp xếp chương và bài, chọn bài tiếp | GET /roadmap thật |
-| LR-04 | PARTIAL | Không mở LOCKED, tải lại khi quay về, test 403 và mở bài sau quiz | Kiểm tra phân quyền và học lại trên DB |
-| LR-05 | PARTIAL | vocabulary/views/flashcards.dart, test lật thẻ, trước/sau, dấu Việt, danh sách rỗng | TTS và từ vựng thật |
-| LR-06 | PARTIAL | lesson/views/lesson_screen.dart, từ, ngữ pháp, ví dụ, chuyển luyện nghe với ID đúng | GET /lessons/{lessonId}, nội dung luyện nghe của Đức |
-| LR-07 | PARTIAL | quiz/models/question.dart, quiz/viewmodels/quiz_view_model.dart và quiz/views/quiz_screen.dart, test chặn nộp trùng, pass/fail, nextId null | GET /lessons/{lessonId}/quiz và POST /lessons/{lessonId}/attempts thật |
-| LR-08 | PARTIAL | progress/views/progress_screen.dart, test tổng 0, tải lại, phần trăm sau quiz | GET /me/progress thật, kiểm tra sau đăng nhập |
-| LR-09 | BLOCKED | Điền từ chưa triển khai | Chờ P0 và contract câu trả lời |
-| LR-10 | BLOCKED | Sắp xếp câu chưa triển khai | Chờ P0 và contract thứ tự |
-| LR-11 | NOT STARTED | Sổ tay chưa triển khai | Chờ P0 và BE-12 |
+| LR-01 | PARTIAL | onboarding/views/placement_screen.dart và quiz/views/quiz_screen.dart yêu cầu đúng 20 câu, giữ lựa chọn, chặn nộp thiếu/trùng, nhận đề xuất | GET /placement/questions, POST /placement/attempts |
+| LR-02 | PARTIAL | onboarding/views/onboarding_screen.dart dùng AuthViewModel, PLACEMENT hoặc SELF_SELECTED, mục tiêu phút/ngày. Test FirebaseAuthRepository với API giả | PUT /me/learning-profile, kiểm tra AuthGate sau đăng nhập lại |
+| LR-03 | PARTIAL | roadmap/views/roadmap_screen.dart sắp xếp chương và bài, hiển thị trạng thái, thử lại | GET /roadmap |
+| LR-04 | PARTIAL | Chặn LOCKED, tải lại khi quay về, test 403 và bài mở sau quiz | Kiểm tra quyền server và học lại không giảm tiến độ |
+| LR-05 | PARTIAL | vocabulary/views/flashcards.dart lật thẻ, trước/sau, trống, nghe từ en-US, dừng, báo lỗi, thu hồi controller | GET /lessons/{lessonId}, kiểm tra loa Android thật |
+| LR-06 | PARTIAL | lesson/views/lesson_screen.dart hiển thị từ và mẫu câu. AppRoutes.listening nhận LessonRouteArgs khi hasListening. Test ID 1 và 37 | LessonDetail và dữ liệu listening thật |
+| LR-07 | PARTIAL | quiz/models/question.dart, quiz/viewmodels/quiz_view_model.dart và màn quiz gửi ID đáp án, dùng kết quả server, tải lại progress | GET /lessons/{lessonId}/quiz, POST /lessons/{lessonId}/attempts |
+| LR-08 | PARTIAL | progress/views/progress_screen.dart xử lý tổng 0, hiển thị % server, đếm theo chương khi có roadmap cùng level | GET /me/progress và kiểm tra dữ liệu sau khi mở lại |
+| LR-09 | BLOCKED | Điền từ chưa triển khai | P0 và contract nhập chữ |
+| LR-10 | BLOCKED | Sắp xếp câu chưa triển khai | P0 và contract thứ tự |
+| LR-11 | BLOCKED | Sổ tay chưa triển khai | P0 và BE-12 |
 
-Các màn tái sử dụng roadmap/models/learning_models.dart, roadmap/repositories/learning_repository.dart, roadmap/viewmodels/load_view_model.dart và roadmap/views/learning_page.dart để đọc JSON, gọi ApiClient, tải lại và báo lỗi. Không tự tính điểm hay mở khóa.
+Các file hỗ trợ trong roadmap gồm models/learning_models.dart, repositories/learning_repository.dart, viewmodels/load_view_model.dart và views/learning_page.dart. Test tại mobile/test/learning/learning_test.dart. Không sửa core, auth, speech, Android, pubspec, backend, V1/V2 hoặc test của Thành và Đức.
 
-## Kiểm tra
+## Dữ liệu bàn giao Phát
 
-- Flutter 3.50.1, Dart 3.14.0 riêng vì SDK mặc định Dart 3.14.2 vượt giới hạn pubspec. flutter pub get thành công. dart format 14 file Dart. flutter analyze --no-pub không báo lỗi. flutter test --no-pub -r expanded đạt 38/38, gồm 9 test mới ở mobile/test/learning/learning_test.dart với FakeApi và FakeAuth, màn 350 × 720. flutter build apk --debug --no-pub thành công.
-- PASS trên Android 17 API 37 emulator-5554 với StubAuthRepository. Cài và mở APK, đăng nhập dùng thử, chọn A1, mở kiểm tra đầu vào khi offline, thấy lỗi và nút thử lại, quay về xác nhận A1, Home hiện A1 và 15 phút/ngày. Ảnh onboarding lưu riêng ngoài Git.
-- BLOCKED tích hợp thật. Health localhost:8080/api/v1/health không phản hồi trong 3 giây. Chưa kiểm tra Firebase/MySQL, lưu lại sau restart, 20 câu thật, unlock thật, phát âm và luyện nghe thật. Đăng nhập thử chỉ giữ dữ liệu trong bộ nhớ.
-- Kiểm tra git diff --check, danh sách file kể cả untracked, quét mẫu bí mật trước bàn giao. Không đóng gói SDK, APK hay thông tin tài khoản.
+[Quy trình](cao_tri_vocabulary/README.md) và [kết quả QA](cao_tri_vocabulary/DATA_QA.md). CSV final có 4.978 dòng hợp lệ về cấu trúc, 0 trùng ID và 0 trùng từ + POS + ví dụ. A1 400, A2 797, B1 1.394, B2 2.387 ngoài phạm vi. Cả hai cột dịch thiếu ở 4.978 dòng. Rà soát 63 từ, thêm 63 nghĩa, 63 câu mới và 63 bản dịch câu, sửa 9 nhãn từ loại. Còn 2.528 dòng trong phạm vi chưa duyệt. Không nhập MySQL.
 
-## Tích hợp cho nhóm
+- vocabulary_demo_reviewed.csv và .json là cùng 60 từ mới, 20 mỗi cấp, 10 mỗi bài. lesson_mapping.csv là đề xuất. Chỉ dùng một định dạng. ID nguồn không thay ID số của DB.
+- demo.psv, prepare.py và test_prepare.py dùng cho bộ mới. check_seed.py, seed_mapping.csv, seed_reviewed.csv và needs_review.csv dùng cho V2. Giữ bản chuẩn hóa đầy đủ, IPA và đường dẫn audio ngoài Git.
+- Phát kiểm tra các từ đã có trước khi tạo migration mới. Bài 4 cần xem lại intersection (giao lộ) và nearby (ở gần đây). Xác nhận 8 API trong bảng, kiểm tra bài 1, quyền truy cập, kết quả quiz, mở khóa và lưu DB.
 
-**Phát** — develop mới có HealthController và UserProfileController. Nhánh backend riêng có LearningController cho hồ sơ học, roadmap, bài học và tiến độ. Cần tích hợp và xác nhận cả placement và quiz theo docs/API_CONTRACT.md. Kiểm tra lessonId của bài khóa trả 403 và lần làm lại không làm mất tiến độ.
+## Kiểm tra và bàn giao Thành
 
-Nguồn Drive mới không trả về tệp nào, số liệu và quyền UNKNOWN. Dùng seed V2 hiện có, 30 dòng có nghĩa, không thiếu hay trùng, đối chiếu SQL 6 bài, rà soát 30, 28 dùng thử chờ nhóm duyệt, 2 cần sửa nghĩa, 0 dịch mới. Số đã nhập DB thật chưa biết. Xem [quy trình](cao_tri_vocabulary/README.md), [QA](cao_tri_vocabulary/DATA_QA.md) và ba CSV trong cùng thư mục. Không nhập trùng. Chỉ Phát thực hiện migration khi được duyệt.
-
-**Thành** — giữ ApiClient, AuthViewModel.updateLearningProfile, AuthGate và các route hiện có. Cần thay stub bằng auth thật, kiểm tra source và dailyGoalMinutes được PUT, đồng bộ Home sau quiz. Phần Learning tạo ViewModel theo màn, không cần đăng ký thêm route cho thẻ hay kết quả. Xác nhận tên nhánh trước PR.
-
-**Đức** — develop chưa có speech/ hoặc tài liệu bàn giao speech. Khi merge cần kiểm tra chữ ký thực, dùng controller chung tại Flashcards, phát word hiện tại, dừng trước khi đổi thẻ, khi nền, đóng sheet và dispose. Báo lỗi nếu thiếu engine. Luyện nghe dùng AppRoutes.listening với LessonRouteArgs khi hasListening.
-
-Tài liệu ôn riêng của Trí nằm ở [CAO_TRI_VAN_DAP.md](CAO_TRI_VAN_DAP.md).
+- Flutter 3.50.1 / Dart 3.14.0. flutter pub get, dart format 3 file Dart, flutter analyze sạch, flutter test -r expanded đạt 92/92. flutter build apk --debug thành công, có cảnh báo Kotlin của plugin. Bốn test Python đạt. Đã rà soát phạm vi, mẫu bí mật và git diff --check.
+- Android 17 API 37 emulator-5554 cài APK và hiện màn đăng nhập có Google. Không dùng tài khoản thật. TTS dùng resolveSpeechService và SpeechController của Đức, test với MockSpeechService và trường hợp thiếu engine. Đã kiểm tra dừng thủ công, khi đổi thẻ, xuống nền và dispose bằng widget test. Chưa xác nhận âm thanh thực tế.
+- E2E BLOCKED tại f385dcf. Chỉ có HealthController và UserProfileController trong backend develop. Không kết nối được localhost:8080/api/v1/health. Chưa kiểm chứng Firebase → Spring Boot → MySQL. Không tự chuyển API lỗi sang mock.
+- Thành giữ FirebaseAuthRepository, ApiClient và AndroidSpeechService đã đăng ký. Khi backend sẵn sàng, kiểm tra đăng nhập mới → chọn trình độ → bài học → nghe → quiz → refresh Home/roadmap/progress → đăng nhập lại. Đức hỗ trợ kiểm tra giọng tiếng Anh và xử lý thiết bị thiếu engine.
