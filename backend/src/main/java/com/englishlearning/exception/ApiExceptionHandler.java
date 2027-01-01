@@ -14,6 +14,13 @@ import java.util.Map;
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
+    @ExceptionHandler(LearningAccessException.class)
+    public ResponseEntity<ApiErrorResponse> handleLearningAccess(LearningAccessException exception) {
+        return ResponseEntity.status(exception.getStatus()).body(
+                new ApiErrorResponse(exception.getCode(), exception.getMessage(), null)
+        );
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleValidation(
             MethodArgumentNotValidException exception
