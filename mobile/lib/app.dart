@@ -16,15 +16,18 @@ import 'features/auth/viewmodels/auth_viewmodel.dart';
 import 'features/home/repositories/api_home_repository.dart';
 import 'features/home/repositories/home_repository.dart';
 import 'features/home/viewmodels/home_viewmodel.dart';
+import 'features/speech/speech.dart';
 
 class EnglishLearningApp extends StatelessWidget {
   final AppConfig config;
   final AuthRepository? customAuthRepository;
+  final SpeechService? customSpeechService;
 
   const EnglishLearningApp({
     super.key,
     required this.config,
     this.customAuthRepository,
+    this.customSpeechService,
   });
 
   @override
@@ -53,6 +56,13 @@ class EnglishLearningApp extends StatelessWidget {
             apiClient: context.read<ApiClient>(),
           ),
         ),
+        if (customSpeechService != null)
+          Provider<SpeechService>.value(value: customSpeechService!)
+        else
+          Provider<SpeechService>(
+            create: (_) => AndroidSpeechService(),
+            dispose: (_, service) => service.dispose(),
+          ),
         ChangeNotifierProvider<AuthViewModel>(
           create: (context) {
             final viewModel = AuthViewModel(context.read<AuthRepository>());
