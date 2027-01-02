@@ -163,8 +163,6 @@ class _FlashcardsState extends State<Flashcards> with WidgetsBindingObserver {
     }
     final word = widget.words[index];
     final theme = Theme.of(context);
-    final playing = audioPlaying || speech.isSpeaking;
-    final playbackActive = playing || audioStarting;
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -210,36 +208,40 @@ class _FlashcardsState extends State<Flashcards> with WidgetsBindingObserver {
             ),
             ListenableBuilder(
               listenable: speech,
-              builder: (context, _) => Column(
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: stopping
-                        ? null
-                        : playbackActive
-                        ? () => stop()
-                        : pronounce,
-                    icon: Icon(playbackActive ? Icons.stop : Icons.volume_up),
-                    label: Text(
-                      playing
-                          ? 'Dừng phát âm'
-                          : audioStarting
-                          ? 'Đang tải âm thanh'
-                          : 'Nghe phát âm',
+              builder: (context, _) {
+                final playing = audioPlaying || speech.isSpeaking;
+                final playbackActive = playing || audioStarting;
+                return Column(
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: stopping
+                          ? null
+                          : playbackActive
+                          ? () => stop()
+                          : pronounce,
+                      icon: Icon(playbackActive ? Icons.stop : Icons.volume_up),
+                      label: Text(
+                        playing
+                            ? 'Dừng phát âm'
+                            : audioStarting
+                            ? 'Đang tải âm thanh'
+                            : 'Nghe phát âm',
+                      ),
                     ),
-                  ),
-                  if (audioError != null)
-                    Text(
-                      audioError!,
-                      style: TextStyle(color: theme.colorScheme.error),
-                    ),
-                  if (speech.error != null)
-                    SpeechErrorBanner(
-                      error: speech.error!,
-                      onRetry: pronounce,
-                      onDismiss: speech.clearError,
-                    ),
-                ],
-              ),
+                    if (audioError != null)
+                      Text(
+                        audioError!,
+                        style: TextStyle(color: theme.colorScheme.error),
+                      ),
+                    if (speech.error != null)
+                      SpeechErrorBanner(
+                        error: speech.error!,
+                        onRetry: pronounce,
+                        onDismiss: speech.clearError,
+                      ),
+                  ],
+                );
+              },
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
