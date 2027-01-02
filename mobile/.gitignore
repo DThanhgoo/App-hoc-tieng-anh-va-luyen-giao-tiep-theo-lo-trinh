@@ -32,6 +32,7 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+/assets/vocabulary_audio/*.mp3
 
 # Symbolication related
 app.*.symbols
