@@ -11,6 +11,7 @@ import 'package:roadmap/features/auth/repositories/auth_repository.dart';
 import 'package:roadmap/features/auth/repositories/firebase_auth_repository.dart';
 import 'package:roadmap/features/auth/services/firebase_auth_service.dart';
 import 'package:roadmap/features/speech/speech.dart';
+import 'package:roadmap/features/vocabulary/services/vocabulary_audio_playback.dart';
 import 'package:roadmap/features/vocabulary/views/flashcards.dart';
 import 'package:roadmap/features/auth/viewmodels/auth_viewmodel.dart';
 import 'package:roadmap/features/onboarding/views/onboarding_screen.dart';
@@ -23,6 +24,20 @@ import 'package:roadmap/features/roadmap/repositories/learning_repository.dart';
 import 'package:roadmap/features/roadmap/views/roadmap_screen.dart';
 
 class TestFirebase extends Fake implements FirebaseAuthService {}
+
+class MissingVocabularyAudio implements VocabularyAudioPlayback {
+  @override
+  Stream<bool> get playbackChanges => const Stream<bool>.empty();
+
+  @override
+  Future<bool> play(String word) async => false;
+
+  @override
+  Future<bool> stop() async => true;
+
+  @override
+  Future<void> dispose() async {}
+}
 
 class FakeApi extends Fake implements ApiClient {
   final responses = <String, dynamic>{};
@@ -324,7 +339,10 @@ void main() {
     final words = (await repo.lesson(1)).words;
     await show(
       t,
-      Provider<SpeechService>.value(value: speech, child: Flashcards(words)),
+      Provider<SpeechService>.value(
+        value: speech,
+        child: Flashcards(words, audioPlayback: MissingVocabularyAudio()),
+      ),
     );
     await tap(t, 'Chạm để lật thẻ');
     await tap(t, 'Nghe phát âm');

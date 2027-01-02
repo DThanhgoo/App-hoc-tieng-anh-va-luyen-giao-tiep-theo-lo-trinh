@@ -19,3 +19,27 @@ python -B test_prepare.py
 ## Tích hợp
 
 Phát đối chiếu theo bài, từ, từ loại và nghĩa trước khi seed bằng migration mới, tránh nhập lại V2. Với GET /api/v1/lessons/{lessonId}, ánh xạ word → word, meaning_vi → meaningVi, example_en → example và cấp ID số qua DB. POS, IPA, example_vi và audio_url không thuộc DTO. Thử bài 1 trước, kiểm tra 5 từ cũ và 10 đề xuất mới, sau đó kiểm tra dấu, lật thẻ, nghe, grammar và quiz. Không chỉnh V1/V2.
+
+## Audio cục bộ cho Flashcards
+
+Chỉ dùng gói ZIP cục bộ để demo; không commit ZIP, CSV nguồn hoặc file MP3. Từ thư mục gốc repo, chạy Python 3:
+
+```powershell
+py -3 mobile\tool\prepare_demo_audio.py `
+  --vocabulary D:\EnglishRoadmap-Data\vocab_5000_final.csv `
+  --manifest D:\EnglishRoadmap-Data\audio_manifest.csv `
+  --archive D:\EnglishRoadmap-Data\audio_5000.zip `
+  --include-word hello --include-word goodbye --include-word morning `
+  --include-word welcome --include-word friend --include-word student `
+  --include-word teacher --include-word country --include-word hobby `
+  --include-word university --include-word beverage --include-word pastry `
+  --include-word menu --include-word takeaway --include-word receipt `
+  --include-word intersection --include-word straight --include-word opposite `
+  --include-word nearby --include-word corner --include-word destination `
+  --include-word reservation --include-word departure `
+  --include-word accommodation --include-word itinerary --include-word opinion `
+  --include-word agree --include-word disagree --include-word advantage `
+  --include-word recommend
+```
+
+Script đối chiếu ID và từ giữa CSV, manifest và ZIP; chỉ trích xuất 60 từ đã review cùng các từ bài học được chỉ định vào `mobile/assets/vocabulary_audio/`. Thư mục này được giữ trong Git nhưng MP3 bị ignore. Từ không có bản ghi sẽ tiếp tục dùng SpeechService/TTS; clone sạch không cần ZIP hay audio để build và chạy.
