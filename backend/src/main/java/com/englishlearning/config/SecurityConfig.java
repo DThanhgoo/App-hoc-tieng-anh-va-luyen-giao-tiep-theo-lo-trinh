@@ -42,7 +42,11 @@ public class SecurityConfig {
                 ).permitAll()
                 .requestMatchers(
                     HttpMethod.GET,
-                    "/api/v1/health"
+                    "/api/v1/health",
+                    "/v3/api-docs",
+                    "/v3/api-docs/**",
+                    "/swagger-ui.html",
+                    "/swagger-ui/**"
                 ).permitAll()
                 .anyRequest().authenticated()
             )
