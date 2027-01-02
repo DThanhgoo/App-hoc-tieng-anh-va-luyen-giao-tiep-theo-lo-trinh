@@ -2,6 +2,7 @@ import 'package:provider/provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/routes/app_route_observer.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
@@ -113,7 +114,7 @@ class _StreakSummary extends StatelessWidget {
                 const Icon(
                   Icons.local_fire_department_rounded,
                   size: 56,
-                  color: Colors.deepOrange,
+                  color: AppColors.primary,
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -170,7 +171,7 @@ class _InlineError extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: ListTile(
-        leading: const Icon(Icons.error_outline, color: Colors.red),
+        leading: const Icon(Icons.error_outline, color: AppColors.error),
         title: Text(message),
         trailing: IconButton(
           tooltip: 'Thử lại',

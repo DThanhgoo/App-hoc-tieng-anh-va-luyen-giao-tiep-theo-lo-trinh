@@ -2,15 +2,24 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../roadmap/models/learning_models.dart';
 import '../../speech/speech.dart';
 import '../services/vocabulary_audio_playback.dart';
 
 class Flashcards extends StatefulWidget {
   final List<Vocabulary> words;
+  final String? lessonTitle;
+  final String? level;
   final VocabularyAudioPlayback? audioPlayback;
 
-  const Flashcards(this.words, {super.key, this.audioPlayback});
+  const Flashcards(
+    this.words, {
+    super.key,
+    this.lessonTitle,
+    this.level,
+    this.audioPlayback,
+  });
 
   @override
   State<Flashcards> createState() => _FlashcardsState();
@@ -123,6 +132,11 @@ class _FlashcardsState extends State<Flashcards> with WidgetsBindingObserver {
     });
   }
 
+  Future<void> complete() async {
+    await stop();
+    if (mounted) Navigator.maybePop(context);
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.inactive ||
@@ -152,115 +166,283 @@ class _FlashcardsState extends State<Flashcards> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     if (widget.words.isEmpty) {
-      return const SafeArea(
-        child: Material(
-          child: ListTile(
-            title: Text('Chưa có từ vựng'),
-            trailing: CloseButton(),
-          ),
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          title: const Text('Thẻ từ vựng'),
+          leading: const CloseButton(),
         ),
+        body: const SafeArea(child: Center(child: Text('Chưa có từ vựng'))),
       );
     }
     final word = widget.words[index];
     final theme = Theme.of(context);
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+    final lessonDetails = [
+      if (widget.lessonTitle?.trim().isNotEmpty ?? false)
+        widget.lessonTitle!.trim(),
+      if (widget.level?.trim().isNotEmpty ?? false) widget.level!.trim(),
+    ].join(' • ');
+    final isLastCard = index == widget.words.length - 1;
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
         child: Column(
           children: [
-            Row(
-              children: [
-                Text(
-                  'Thẻ ${index + 1}/${widget.words.length}',
-                  style: theme.textTheme.titleMedium,
-                ),
-                const Spacer(),
-                const CloseButton(),
-              ],
-            ),
-            Card(
-              color: flipped
-                  ? theme.colorScheme.secondaryContainer
-                  : theme.colorScheme.primaryContainer,
-              child: InkWell(
-                onTap: () => setState(() => flipped = !flipped),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 56,
-                    horizontal: 20,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Quay lại',
+                    onPressed: () => Navigator.maybePop(context),
+                    icon: const Icon(Icons.arrow_back),
+                    style: IconButton.styleFrom(
+                      side: const BorderSide(color: AppColors.outline),
+                      shape: const CircleBorder(),
+                      fixedSize: const Size(48, 48),
+                    ),
                   ),
-                  child: Column(
-                    children: [
-                      Text(
-                        flipped ? word.meaning : word.word,
-                        style: theme.textTheme.headlineMedium,
-                        textAlign: TextAlign.center,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Text(
+                          'Thẻ từ vựng',
+                          style: theme.textTheme.titleMedium,
+                          textAlign: TextAlign.center,
+                        ),
+                        if (lessonDetails.isNotEmpty)
+                          Text(
+                            lessonDetails,
+                            style: theme.textTheme.bodySmall,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryContainer,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
                       ),
-                      if (flipped)
-                        Text(word.example, textAlign: TextAlign.center),
-                      const SizedBox(height: 24),
-                      const Text('Chạm để lật thẻ'),
-                    ],
+                      child: Text(
+                        'Thẻ ${index + 1}/${widget.words.length}',
+                        style: theme.textTheme.labelMedium,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: (index + 1) / widget.words.length,
+                  minHeight: 8,
+                  backgroundColor: AppColors.mutedSurface,
+                  color: AppColors.secondary,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: Card(
+                    margin: EdgeInsets.zero,
+                    color: AppColors.surface,
+                    child: InkWell(
+                      onTap: () => setState(() => flipped = !flipped),
+                      borderRadius: BorderRadius.circular(16),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 340),
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      flipped ? 'Nghĩa tiếng Việt' : 'Từ vựng',
+                                      style: theme.textTheme.labelMedium,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    flipped ? 'Mặt sau' : 'Mặt trước',
+                                    style: theme.textTheme.labelMedium
+                                        ?.copyWith(
+                                          color: AppColors.onSecondaryContainer,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 40),
+                              if (flipped) ...[
+                                Text(
+                                  word.meaning,
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.headlineSmall
+                                      ?.copyWith(
+                                        color: AppColors.onSecondaryContainer,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                ),
+                                const SizedBox(height: 24),
+                                Container(
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.mutedSurface,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Câu ví dụ',
+                                        style: theme.textTheme.labelMedium,
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        word.example,
+                                        style: theme.textTheme.bodyLarge,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ] else ...[
+                                Text(
+                                  word.word,
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.headlineSmall
+                                      ?.copyWith(
+                                        fontSize: 32,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                ),
+                              ],
+                              const SizedBox(height: 20),
+                              Center(
+                                child: ListenableBuilder(
+                                  listenable: speech,
+                                  builder: (context, _) {
+                                    final playing =
+                                        audioPlaying || speech.isSpeaking;
+                                    final playbackActive =
+                                        playing || audioStarting;
+                                    return OutlinedButton.icon(
+                                      onPressed: stopping
+                                          ? null
+                                          : playbackActive
+                                          ? () => stop()
+                                          : pronounce,
+                                      icon: Icon(
+                                        playbackActive
+                                            ? Icons.stop
+                                            : Icons.volume_up,
+                                      ),
+                                      label: Text(
+                                        playing
+                                            ? 'Dừng phát âm'
+                                            : audioStarting
+                                            ? 'Đang tải âm thanh'
+                                            : 'Nghe phát âm',
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                              const SizedBox(height: 48),
+                              if (audioError != null)
+                                Text(
+                                  audioError!,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: theme.colorScheme.error,
+                                  ),
+                                ),
+                              if (speech.error != null)
+                                SpeechErrorBanner(
+                                  error: speech.error!,
+                                  onRetry: pronounce,
+                                  onDismiss: speech.clearError,
+                                ),
+                              const SizedBox(height: 16),
+                              Text(
+                                'Chạm để lật thẻ',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-            ListenableBuilder(
-              listenable: speech,
-              builder: (context, _) {
-                final playing = audioPlaying || speech.isSpeaking;
-                final playbackActive = playing || audioStarting;
-                return Column(
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: stopping
-                          ? null
-                          : playbackActive
-                          ? () => stop()
-                          : pronounce,
-                      icon: Icon(playbackActive ? Icons.stop : Icons.volume_up),
-                      label: Text(
-                        playing
-                            ? 'Dừng phát âm'
-                            : audioStarting
-                            ? 'Đang tải âm thanh'
-                            : 'Nghe phát âm',
-                      ),
-                    ),
-                    if (audioError != null)
-                      Text(
-                        audioError!,
-                        style: TextStyle(color: theme.colorScheme.error),
-                      ),
-                    if (speech.error != null)
-                      SpeechErrorBanner(
-                        error: speech.error!,
-                        onRetry: pronounce,
-                        onDismiss: speech.clearError,
-                      ),
-                  ],
-                );
-              },
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                IconButton(
-                  tooltip: 'Thẻ trước',
-                  onPressed: stopping || index == 0 ? null : () => stop(-1),
-                  icon: const Icon(Icons.arrow_back),
-                ),
-                IconButton(
-                  tooltip: 'Thẻ sau',
-                  onPressed: stopping || index + 1 == widget.words.length
-                      ? null
-                      : () => stop(1),
-                  icon: const Icon(Icons.arrow_forward),
-                ),
-              ],
-            ),
           ],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: Row(
+            children: [
+              Expanded(
+                child: FilledButton.tonalIcon(
+                  onPressed: stopping
+                      ? null
+                      : () => setState(() => flipped = !flipped),
+                  icon: const Icon(Icons.flip_outlined),
+                  label: const Text('Lật thẻ'),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    backgroundColor: AppColors.primaryContainer,
+                    foregroundColor: AppColors.primary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Tooltip(
+                  message: isLastCard ? 'Hoàn thành' : 'Thẻ sau',
+                  child: FilledButton.icon(
+                    onPressed: stopping
+                        ? null
+                        : isLastCard
+                        ? complete
+                        : () => stop(1),
+                    icon: Icon(
+                      isLastCard ? Icons.check_rounded : Icons.arrow_forward,
+                    ),
+                    label: Text(isLastCard ? 'Hoàn thành' : 'Thẻ tiếp theo'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/app_navigation_bar.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/error_view.dart';
@@ -253,7 +254,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Tình huống theo trình độ',
+                          'Chủ đề gợi ý',
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
@@ -273,42 +274,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
             );
           },
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: 2,
-          onDestinationSelected: (index) {
-            final route = switch (index) {
-              0 => AppRoutes.home,
-              1 => AppRoutes.roadmap,
-              3 => AppRoutes.profile,
-              _ => null,
-            };
-            if (route != null) {
-              Navigator.pushNamed(context, route);
-            }
-          },
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home),
-              label: 'Trang chủ',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.map_outlined),
-              selectedIcon: Icon(Icons.map),
-              label: 'Lộ trình',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.forum_outlined),
-              selectedIcon: Icon(Icons.forum),
-              label: 'Giao tiếp',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person),
-              label: 'Cá nhân',
-            ),
-          ],
-        ),
+        bottomNavigationBar: const AppNavigationBar(selectedIndex: 2),
       ),
     );
   }

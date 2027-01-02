@@ -237,25 +237,27 @@ void main() {
     };
     await show(t, const OnboardingScreen());
     await tap(t, '20 phút');
-    await tap(t, 'Kiểm tra đầu vào • 20 câu');
+    await tap(t, 'Bắt đầu kiểm tra');
     for (int i = 0; i < 20; i++) {
       await tap(t, 'Yes');
       await tap(t, i == 19 ? 'Nộp bài' : 'Câu tiếp theo');
     }
-    await tap(t, 'Chọn B1');
-    await tap(t, 'Xác nhận trình độ');
+    await tap(t, 'Xác nhận lộ trình');
+    await tap(t, 'Xác nhận lộ trình');
     expect(auth.saved, 'PLACEMENT B1 20');
   });
   testWidgets('Tự chọn, lưu lỗi rồi thử lại', (t) async {
     auth.fail = true;
     await show(t, const OnboardingScreen());
+    await t.drag(find.byType(ListView), const Offset(0, -500));
+    await t.pumpAndSettle();
     await tap(t, 'A1');
-    await tap(t, 'Xác nhận trình độ');
+    await tap(t, 'Xác nhận lộ trình');
     expect(auth.saved, isNull);
     expect(find.textContaining('Chưa lưu'), findsOneWidget);
     auth.fail = false;
     await tap(t, 'B1');
-    await tap(t, 'Xác nhận trình độ');
+    await tap(t, 'Xác nhận lộ trình');
     expect(auth.saved, 'SELF_SELECTED B1 15');
   });
   testWidgets('Sắp xếp, khóa, quiz đạt và tải lại lộ trình', (t) async {
@@ -290,17 +292,17 @@ void main() {
     await tap(t, 'Lesson 2');
     expect(api.calls, ['/roadmap']);
     await tap(t, 'Lesson 1');
-    await tap(t, 'Làm trắc nghiệm');
+    await tap(t, 'Kiểm tra bài học');
     await tap(t, 'Yes');
     await tap(t, 'Nộp bài');
-    expect(find.text('Học bài vừa mở'), findsOneWidget);
+    expect(find.text('Học bài tiếp theo'), findsOneWidget);
     expect(find.text('Tiến độ A1 • 50%'), findsOneWidget);
     lessons[0] = summary(2, 'AVAILABLE');
     lessons[1] = summary(1, 'COMPLETED');
     await tap(t, 'Quay lại bài học');
     await t.pageBack();
     await t.pumpAndSettle();
-    expect(find.text('Tiếp tục • Lesson 2'), findsOneWidget);
+    expect(find.text('Bắt đầu bài học'), findsOneWidget);
   });
   test('FirebaseAuthRepository gửi PUT và đồng bộ hồ sơ từ phản hồi', () async {
     api.responses['/me/learning-profile'] = {
@@ -389,16 +391,13 @@ void main() {
   });
   testWidgets('Lật thẻ, đổi thẻ, luyện nghe đúng ID', (t) async {
     await show(t, const LessonScreen(lessonId: 1));
-    await tap(t, 'Ôn bằng thẻ từ');
+    await tap(t, 'Học thẻ từ vựng');
     await tap(t, 'Chạm để lật thẻ');
     expect(find.text('đặt phòng'), findsOneWidget);
     await t.tap(find.byTooltip('Thẻ sau'));
     await t.pumpAndSettle();
     expect(find.text('Thẻ 2/2'), findsOneWidget);
-    await t.tap(find.byTooltip('Thẻ trước'));
-    await t.pumpAndSettle();
-    expect(find.text('Thẻ 1/2'), findsOneWidget);
-    await t.tap(find.byType(CloseButton));
+    await t.tap(find.byTooltip('Quay lại'));
     await t.pumpAndSettle();
     await tap(t, 'Luyện nghe');
     expect(t.widget<ListeningScreen>(find.byType(ListeningScreen)).lessonId, 1);

@@ -106,7 +106,10 @@ class _NotificationScreenState extends State<NotificationScreen>
             const SizedBox(height: 12),
             Card(
               child: ListTile(
-                leading: const Icon(Icons.error_outline, color: Colors.red),
+                leading: Icon(
+                  Icons.error_outline,
+                  color: Theme.of(context).colorScheme.error,
+                ),
                 title: Text(error),
                 trailing: IconButton(
                   tooltip: 'Thử lại',
