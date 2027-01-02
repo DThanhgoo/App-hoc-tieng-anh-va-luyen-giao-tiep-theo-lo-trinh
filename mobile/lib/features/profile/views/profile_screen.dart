@@ -11,6 +11,8 @@ import '../../../core/widgets/loading_view.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../auth/models/user_profile.dart';
 import '../../auth/viewmodels/auth_viewmodel.dart';
+import '../../home/models/home_dashboard.dart';
+import '../../home/viewmodels/home_viewmodel.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -24,7 +26,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<AuthViewModel>().loadProfile();
+      if (mounted) {
+        context.read<AuthViewModel>().loadProfile();
+        context.read<HomeViewModel>().loadDashboard();
+      }
     });
   }
 
@@ -56,6 +61,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final authViewModel = context.watch<AuthViewModel>();
+    final homeViewModel = context.watch<HomeViewModel>();
     final user = authViewModel.currentUser;
 
     return AppScaffold(
@@ -77,6 +83,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               user: user,
               errorMessage: authViewModel.errorMessage,
               isLoading: authViewModel.isLoading,
+              learningProgress: homeViewModel.dashboard?.progress,
+              isProgressLoading: homeViewModel.isLoading,
+              progressError: homeViewModel.errorMessage,
+              onProgressRetry: homeViewModel.loadDashboard,
               onRetry: authViewModel.loadProfile,
               onEdit: () => _editProfile(user),
               onSignOut: _signOut,
@@ -89,6 +99,10 @@ class _ProfileContent extends StatelessWidget {
   final UserProfile user;
   final String? errorMessage;
   final bool isLoading;
+  final ProgressSummary? learningProgress;
+  final bool isProgressLoading;
+  final String? progressError;
+  final VoidCallback onProgressRetry;
   final VoidCallback onRetry;
   final VoidCallback onEdit;
   final VoidCallback onSignOut;
@@ -97,6 +111,10 @@ class _ProfileContent extends StatelessWidget {
     required this.user,
     required this.errorMessage,
     required this.isLoading,
+    required this.learningProgress,
+    required this.isProgressLoading,
+    required this.progressError,
+    required this.onProgressRetry,
     required this.onRetry,
     required this.onEdit,
     required this.onSignOut,
@@ -190,6 +208,69 @@ class _ProfileContent extends StatelessWidget {
             const SizedBox(height: 12),
             _ProfileError(message: errorMessage!, onRetry: onRetry),
           ],
+          const SizedBox(height: 20),
+          Text('Thống kê học tập', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 8),
+          if (learningProgress != null)
+            Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${learningProgress!.completedLessons}/${learningProgress!.totalLessons} bài học',
+                            style: theme.textTheme.titleSmall,
+                          ),
+                        ),
+                        Text(
+                          '${learningProgress!.completionPercent.round()}%',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    LinearProgressIndicator(
+                      value: learningProgress!.completionPercent / 100,
+                      minHeight: 8,
+                      color: AppColors.secondary,
+                      backgroundColor: AppColors.mutedSurface,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    if (isProgressLoading) ...[
+                      const SizedBox(height: 8),
+                      const LinearProgressIndicator(),
+                    ],
+                    if (progressError != null) ...[
+                      const SizedBox(height: 8),
+                      _ProfileError(
+                        message: progressError!,
+                        onRetry: onProgressRetry,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            )
+          else if (isProgressLoading)
+            const Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: LinearProgressIndicator(),
+              ),
+            )
+          else
+            _ProfileError(
+              message: progressError ?? 'Không thể tải thống kê học tập.',
+              onRetry: onProgressRetry,
+            ),
           const SizedBox(height: 24),
           Text('Cài đặt học tập', style: theme.textTheme.titleMedium),
           const SizedBox(height: 10),

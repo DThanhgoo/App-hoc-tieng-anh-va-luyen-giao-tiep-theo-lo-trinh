@@ -167,7 +167,9 @@ void main() {
   }
 
   Future<void> tap(WidgetTester t, String text) async {
-    final found = find.text(text);
+    final found = text == 'Nghe phát âm'
+        ? find.byTooltip(text)
+        : find.text(text);
     await t.ensureVisible(found);
     await t.tap(found);
     await t.pumpAndSettle();
@@ -237,25 +239,27 @@ void main() {
     };
     await show(t, const OnboardingScreen());
     await tap(t, '20 phút');
-    await tap(t, 'Kiểm tra đầu vào • 20 câu');
+    await tap(t, 'Bắt đầu kiểm tra');
     for (int i = 0; i < 20; i++) {
       await tap(t, 'Yes');
       await tap(t, i == 19 ? 'Nộp bài' : 'Câu tiếp theo');
     }
-    await tap(t, 'Chọn B1');
-    await tap(t, 'Xác nhận trình độ');
+    await tap(t, 'Xác nhận lộ trình');
+    await tap(t, 'Xác nhận lộ trình');
     expect(auth.saved, 'PLACEMENT B1 20');
   });
   testWidgets('Tự chọn, lưu lỗi rồi thử lại', (t) async {
     auth.fail = true;
     await show(t, const OnboardingScreen());
+    await t.drag(find.byType(ListView), const Offset(0, -500));
+    await t.pumpAndSettle();
     await tap(t, 'A1');
-    await tap(t, 'Xác nhận trình độ');
+    await tap(t, 'Xác nhận lộ trình');
     expect(auth.saved, isNull);
     expect(find.textContaining('Chưa lưu'), findsOneWidget);
     auth.fail = false;
     await tap(t, 'B1');
-    await tap(t, 'Xác nhận trình độ');
+    await tap(t, 'Xác nhận lộ trình');
     expect(auth.saved, 'SELF_SELECTED B1 15');
   });
   testWidgets('Sắp xếp, khóa, quiz đạt và tải lại lộ trình', (t) async {
@@ -290,17 +294,36 @@ void main() {
     await tap(t, 'Lesson 2');
     expect(api.calls, ['/roadmap']);
     await tap(t, 'Lesson 1');
-    await tap(t, 'Làm trắc nghiệm');
+    await tap(t, 'Kiểm tra bài học');
     await tap(t, 'Yes');
     await tap(t, 'Nộp bài');
-    expect(find.text('Học bài vừa mở'), findsOneWidget);
+    expect(find.text('Học bài tiếp theo'), findsOneWidget);
     expect(find.text('Tiến độ A1 • 50%'), findsOneWidget);
     lessons[0] = summary(2, 'AVAILABLE');
     lessons[1] = summary(1, 'COMPLETED');
     await tap(t, 'Quay lại bài học');
     await t.pageBack();
     await t.pumpAndSettle();
-    expect(find.text('Tiếp tục • Lesson 2'), findsOneWidget);
+    expect(find.text('Bắt đầu bài học'), findsOneWidget);
+  });
+  testWidgets('Căn trái nội dung từ vựng với padding ngang 16dp', (t) async {
+    await show(t, const LessonScreen(lessonId: 1));
+
+    final card = find.byType(Card).first;
+    final expectedLeft = t.getTopLeft(card).dx + 16;
+    for (final text in [
+      'book',
+      'đặt phòng',
+      'Please book a room.',
+      'hello',
+      'xin chào',
+      'Hello, Mai!',
+    ]) {
+      final textFinder = find.text(text);
+      expect(t.getTopLeft(textFinder).dx, closeTo(expectedLeft, 0.1));
+      expect(t.widget<Text>(textFinder).textAlign, TextAlign.start);
+    }
+    expect(t.takeException(), isNull);
   });
   test('FirebaseAuthRepository gửi PUT và đồng bộ hồ sơ từ phản hồi', () async {
     api.responses['/me/learning-profile'] = {
@@ -348,7 +371,8 @@ void main() {
     await tap(t, 'Nghe phát âm');
     expect(speech.lastSpokenText, 'book');
     expect(speech.lastSpokenLocale, 'en-US');
-    await tap(t, 'Dừng phát âm');
+    await t.tap(find.byTooltip('Dừng phát âm'));
+    await t.pumpAndSettle();
     expect(speech.isCurrentlySpeaking, isFalse);
     await tap(t, 'Nghe phát âm');
     await t.tap(find.byTooltip('Thẻ sau'));
@@ -389,16 +413,13 @@ void main() {
   });
   testWidgets('Lật thẻ, đổi thẻ, luyện nghe đúng ID', (t) async {
     await show(t, const LessonScreen(lessonId: 1));
-    await tap(t, 'Ôn bằng thẻ từ');
+    await tap(t, 'Học thẻ từ vựng');
     await tap(t, 'Chạm để lật thẻ');
     expect(find.text('đặt phòng'), findsOneWidget);
     await t.tap(find.byTooltip('Thẻ sau'));
     await t.pumpAndSettle();
     expect(find.text('Thẻ 2/2'), findsOneWidget);
-    await t.tap(find.byTooltip('Thẻ trước'));
-    await t.pumpAndSettle();
-    expect(find.text('Thẻ 1/2'), findsOneWidget);
-    await t.tap(find.byType(CloseButton));
+    await t.tap(find.byTooltip('Quay lại'));
     await t.pumpAndSettle();
     await tap(t, 'Luyện nghe');
     expect(t.widget<ListeningScreen>(find.byType(ListeningScreen)).lessonId, 1);

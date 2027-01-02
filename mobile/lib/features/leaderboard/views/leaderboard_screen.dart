@@ -27,7 +27,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<LeaderboardViewModel>();
-    final entries = viewModel.entries;
+    final entries = viewModel.entries.toList()
+      ..sort((first, second) => first.rank.compareTo(second.rank));
     final body = switch (viewModel.status) {
       LeaderboardStatus.initial || LeaderboardStatus.loading
           when entries.isEmpty =>
@@ -52,15 +53,19 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 message: viewModel.errorMessage!,
                 onRetry: viewModel.refresh,
               ),
-            Text('Top 3', style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 8),
-            for (final entry in entries.where((entry) => entry.rank <= 3))
-              _LeaderboardCard(entry: entry, highlight: true),
-            const SizedBox(height: 20),
-            Text('Người học', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Xếp hạng người học',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             for (final entry in entries)
-              _LeaderboardCard(entry: entry, highlight: false),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: _LeaderboardCard(
+                  entry: entry,
+                  highlight: entry.rank <= 3,
+                ),
+              ),
           ],
         ),
       ),
@@ -92,21 +97,32 @@ class _LeaderboardCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
+      margin: EdgeInsets.zero,
       color: highlight ? theme.colorScheme.primaryContainer : null,
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: highlight ? theme.colorScheme.primary : null,
-          foregroundColor: highlight
-              ? theme.colorScheme.onPrimary
-              : theme.colorScheme.onSurface,
-          child: Text('${entry.rank}'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            CircleAvatar(
+              backgroundColor: highlight ? theme.colorScheme.primary : null,
+              foregroundColor: highlight
+                  ? theme.colorScheme.onPrimary
+                  : theme.colorScheme.onSurface,
+              child: Text('${entry.rank}'),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                entry.displayName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleSmall,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text('${entry.points} điểm', style: theme.textTheme.labelLarge),
+          ],
         ),
-        title: Text(
-          entry.displayName,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        trailing: Text('${entry.points} điểm'),
       ),
     );
   }
