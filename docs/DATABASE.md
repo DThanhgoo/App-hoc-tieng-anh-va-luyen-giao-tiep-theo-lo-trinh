@@ -30,6 +30,7 @@ MySQL quan hệ, InnoDB, utf8mb4, FK + index theo quan hệ. DB là nguồn sự
 Bảng xếp hạng lấy điểm từ tiến độ/attempt hợp lệ; quy tắc tránh farm điểm cần duyệt P1.
 
 ## Integrity và seed
+- Flyway V3 bổ sung khóa gửi lại và bộ đáp án chuẩn hóa cho placement theo người dùng. Flyway V4 liên kết mỗi phản hồi AI với tin nhắn người dùng tương ứng.
 - Level A1/A2/B1; mỗi level tối thiểu 1 unit và 2 lessons có vocab/grammar/quiz/listening thực tế. Placement đủ 20 SINGLE_CHOICE; 3 kịch bản có >=3 bước; tất cả seed nội dung tự soạn, không dùng tài liệu bảo hộ không có phép.
 - Mở bài đầu nếu đã chọn level; bài sau khi các bài trước đạt ít nhất 70% (đề xuất). Một transaction lưu quiz và upsert completion. Retake giữ best score và completed_at. Không cho user truy cập lesson bị khóa hoặc dữ liệu user khác.
 - Không cho client ghi điểm hoặc tự mở khóa. UID do token xác thực. Server chỉ trả DTO, không serialize entity có đáp án hoặc thông tin riêng tư.
