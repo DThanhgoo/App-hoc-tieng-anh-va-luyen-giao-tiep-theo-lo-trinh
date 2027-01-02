@@ -78,7 +78,63 @@ docker compose stop mysql
 
 Do not use `docker compose down -v`, Flyway clean/repair, or any database reset command for this workspace. Hibernate is configured with `ddl-auto=validate`; migrations V1 and V2 are not to be edited after application.
 
+## P0 demo
+
+Swagger UI is available at `http://127.0.0.1:8080/swagger-ui/index.html`,
+with the OpenAPI document at `/v3/api-docs`. Use **Authorize** with an
+ID token for the shared Firebase project and sync the user with `POST /api/v1/me/sync`.
+
+- Placement returns 20 questions. Submit once with a new `Idempotency-Key`
+  UUID and replay with the same UUID to verify the same attempt ID. Read
+  the latest recommendation with `GET /api/v1/placement/attempts/latest`.
+- Confirm a level and load the roadmap. Quiz scores at least 70% open
+  the next lesson. Failed retries retain the best score and completion.
+  Listening attempts are recorded separately.
+- Use `GET /api/v1/scenarios` for the current level. Completing the same
+  scenario twice returns success and retains one completion record.
+- To verify live AI, configure `GEMINI_API_KEY` in the process environment
+  or ignored local `.env`. The configurable `GEMINI_MODEL` defaults to
+  `gemini-3.1-flash-lite`. Create a conversation, send a short non-sensitive
+  practice message with a UUID, then retry it with the same UUID. Verify the
+  reply and message IDs match and that the history contains only one pair.
+  Without a configured key the message endpoint reports `503 AI_UNAVAILABLE`.
+
+Flyway applies V3 and V4 on startup. MySQL integration tests exercise the
+P0 APIs with Firebase test doubles. AI tests exercise HTTP error handling
+with simulated transport responses. A live AI smoke test requires a team API key.
+
+### Pre-demo verification for PR #8
+
+| Check | Result | Evidence |
+|---|---|---|
+| Backend test suite with MySQL 8.4 | PASS | Maven reported 34 passed, 0 failed, 0 skipped. |
+| Backend from Android emulator | PASS | The emulator reached `http://10.0.2.2:8080/api/v1/health` and received HTTP 200. |
+| Flutter build with Firebase configuration | PASS | The APK built from `develop` at `997fcfe`, installed on `Roadmap_Demo_API_35`, and opened the login screen. |
+| Firebase sign-in and authenticated app requests | BLOCKED | The latest screen check still showed the login screen. A successful sign-in and profile sync were not observed. |
+| Gemini live conversation | BLOCKED | The backend's local `.env` did not contain a configured `GEMINI_API_KEY` when checked. No live Gemini reply was verified. |
+
+To finish the live check, save the team key in `backend/.env` and restart
+the backend. Sign in on the emulator, select a level if prompted, then open
+**Hội thoại với AI**. Send a short practice message and verify that a reply
+appears and is still visible after reopening the same session.
+
 ## Tests
+
+### Mốc tích hợp học tập
+
+Sau khi đồng bộ hồ sơ với `POST /api/v1/me/sync`, dùng Firebase ID token
+trên các request sau:
+
+1. `PUT /api/v1/me/learning-profile` với
+   `{"level":"A1","source":"SELF_SELECTED","dailyGoalMinutes":15}`.
+2. `GET /api/v1/roadmap` và `GET /api/v1/me/progress`.
+3. Lấy ID bài có trạng thái `AVAILABLE` từ lộ trình rồi gọi
+   `GET /api/v1/lessons/{lessonId}`.
+
+Ba API đọc trả `409 LEVEL_REQUIRED` nếu hồ sơ chưa chọn trình độ.
+Chi tiết bài khóa hoặc bài thuộc trình độ khác trả `403 LESSON_LOCKED`.
+Tiến độ đọc từ `user_progress` theo trình độ hiện tại. Việc tạo lượt kiểm
+tra đầu vào và ghi tiến độ từ bài nộp thuộc các mốc tiếp theo.
 
 Run the normal Maven suite:
 

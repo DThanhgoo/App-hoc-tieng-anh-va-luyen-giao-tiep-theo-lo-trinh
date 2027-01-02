@@ -2,7 +2,11 @@ package com.englishlearning;
 
 import com.englishlearning.config.SecurityConfig;
 import com.englishlearning.controller.HealthController;
+import com.englishlearning.controller.LearningController;
 import com.englishlearning.controller.UserProfileController;
+import com.englishlearning.dto.LearningProfileRequest;
+import com.englishlearning.exception.LearningAccessException;
+import com.englishlearning.service.LearningService;
 import com.englishlearning.dto.PatchProfileRequest;
 import com.englishlearning.dto.UserProfileResponse;
 import com.englishlearning.exception.ApiExceptionHandler;
@@ -17,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -31,11 +36,13 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(controllers = {
         HealthController.class,
+        LearningController.class,
         UserProfileController.class
 })
 @Import({SecurityConfig.class, ApiExceptionHandler.class})
@@ -49,6 +56,58 @@ class BackendApplicationTests {
 
     @MockitoBean
     private UserProfileService userProfileService;
+
+    @MockitoBean
+    private LearningService learningService;
+
+    @Test
+    void learningProfileReadsFlutterPayloadAndUsesTokenUid() throws Exception {
+        mockFirebaseToken("authenticated-uid");
+        var request = new LearningProfileRequest(
+                LearningProfileRequest.LevelCode.A1, LearningProfileRequest.Source.SELF_SELECTED, 15
+        );
+        when(learningService.updateProfile("authenticated-uid", request))
+                .thenReturn(new UserProfileResponse(7L, "Learner", "user@example.test", "A1", 15));
+
+        mockMvc.perform(put("/api/v1/me/learning-profile")
+                        .header("Authorization", "Bearer valid-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"level":"A1","source":"SELF_SELECTED","dailyGoalMinutes":15,"userId":99}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.level").value("A1"))
+                .andExpect(jsonPath("$.dailyGoalMinutes").value(15));
+        verify(learningService).updateProfile("authenticated-uid", request);
+    }
+
+    @Test
+    void learningProfileRejectsInvalidDailyGoal() throws Exception {
+        mockFirebaseToken("authenticated-uid");
+        mockMvc.perform(put("/api/v1/me/learning-profile")
+                        .header("Authorization", "Bearer valid-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"level":"A1","source":"SELF_SELECTED","dailyGoalMinutes":0}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.dailyGoalMinutes").exists());
+    }
+
+    @Test
+    void roadmapRequiresAuthentication() throws Exception {
+        mockMvc.perform(get("/api/v1/roadmap")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void lessonLockUsesContractErrorEnvelope() throws Exception {
+        mockFirebaseToken("authenticated-uid");
+        when(learningService.lesson("authenticated-uid", 2L))
+                .thenThrow(new LearningAccessException(HttpStatus.FORBIDDEN, "LESSON_LOCKED", "Bài học chưa được mở"));
+        mockMvc.perform(get("/api/v1/lessons/2").header("Authorization", "Bearer valid-token"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("LESSON_LOCKED"));
+    }
 
     @Test
     void healthIsPublic() throws Exception {
