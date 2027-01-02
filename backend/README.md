@@ -103,6 +103,21 @@ Flyway applies V3 and V4 on startup. MySQL integration tests exercise the
 P0 APIs with Firebase test doubles. AI tests exercise HTTP error handling
 with simulated transport responses. A live AI smoke test requires a team API key.
 
+### Pre-demo verification for PR #8
+
+| Check | Result | Evidence |
+|---|---|---|
+| Backend test suite with MySQL 8.4 | PASS | Maven reported 34 passed, 0 failed, 0 skipped. |
+| Backend from Android emulator | PASS | The emulator reached `http://10.0.2.2:8080/api/v1/health` and received HTTP 200. |
+| Flutter build with Firebase configuration | PASS | The APK built from `develop` at `997fcfe`, installed on `Roadmap_Demo_API_35`, and opened the login screen. |
+| Firebase sign-in and authenticated app requests | BLOCKED | The latest screen check still showed the login screen. A successful sign-in and profile sync were not observed. |
+| Gemini live conversation | BLOCKED | The backend's local `.env` did not contain a configured `GEMINI_API_KEY` when checked. No live Gemini reply was verified. |
+
+To finish the live check, save the team key in `backend/.env` and restart
+the backend. Sign in on the emulator, select a level if prompted, then open
+**Hội thoại với AI**. Send a short practice message and verify that a reply
+appears and is still visible after reopening the same session.
+
 ## Tests
 
 ### Mốc tích hợp học tập
