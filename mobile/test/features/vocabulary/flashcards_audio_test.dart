@@ -119,4 +119,30 @@ void main() {
     expect(speech.lastSpokenText, 'book');
     expect(speech.lastSpokenLocale, 'en-US');
   });
+
+  testWidgets('resets playback button when fallback TTS completes', (
+    tester,
+  ) async {
+    final audio = FakeVocabularyAudioPlayback(available: false);
+    final speech = MockSpeechService(autoCompleteTts: false);
+    await show(tester, audio: audio, speech: speech);
+
+    await tester.tap(find.text('Nghe phát âm'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dừng phát âm'), findsOneWidget);
+    expect(speech.isCurrentlySpeaking, isTrue);
+
+    speech.completeSpeakingManually();
+    await tester.pumpAndSettle();
+    expect(find.text('Nghe phát âm'), findsOneWidget);
+    expect(find.text('Dừng phát âm'), findsNothing);
+
+    await tester.tap(find.text('Nghe phát âm'));
+    await tester.pumpAndSettle();
+    expect(speech.speakCallCount, 2);
+    expect(find.text('Dừng phát âm'), findsOneWidget);
+    speech.completeSpeakingManually();
+    await tester.pumpAndSettle();
+    expect(find.text('Nghe phát âm'), findsOneWidget);
+  });
 }
