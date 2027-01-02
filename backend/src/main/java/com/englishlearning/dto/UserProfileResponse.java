@@ -10,6 +10,10 @@ public record UserProfileResponse(
         Integer dailyGoalMinutes
 ) {
 
+    public UserProfileResponse {
+        email = email == null ? "" : email;
+    }
+
     public static UserProfileResponse from(User user) {
         return new UserProfileResponse(
                 user.getId(),
