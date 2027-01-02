@@ -167,7 +167,9 @@ void main() {
   }
 
   Future<void> tap(WidgetTester t, String text) async {
-    final found = find.text(text);
+    final found = text == 'Nghe phát âm'
+        ? find.byTooltip(text)
+        : find.text(text);
     await t.ensureVisible(found);
     await t.tap(found);
     await t.pumpAndSettle();
@@ -304,6 +306,25 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Bắt đầu bài học'), findsOneWidget);
   });
+  testWidgets('Căn trái nội dung từ vựng với padding ngang 16dp', (t) async {
+    await show(t, const LessonScreen(lessonId: 1));
+
+    final card = find.byType(Card).first;
+    final expectedLeft = t.getTopLeft(card).dx + 16;
+    for (final text in [
+      'book',
+      'đặt phòng',
+      'Please book a room.',
+      'hello',
+      'xin chào',
+      'Hello, Mai!',
+    ]) {
+      final textFinder = find.text(text);
+      expect(t.getTopLeft(textFinder).dx, closeTo(expectedLeft, 0.1));
+      expect(t.widget<Text>(textFinder).textAlign, TextAlign.start);
+    }
+    expect(t.takeException(), isNull);
+  });
   test('FirebaseAuthRepository gửi PUT và đồng bộ hồ sơ từ phản hồi', () async {
     api.responses['/me/learning-profile'] = {
       'id': 3,
@@ -350,7 +371,8 @@ void main() {
     await tap(t, 'Nghe phát âm');
     expect(speech.lastSpokenText, 'book');
     expect(speech.lastSpokenLocale, 'en-US');
-    await tap(t, 'Dừng phát âm');
+    await t.tap(find.byTooltip('Dừng phát âm'));
+    await t.pumpAndSettle();
     expect(speech.isCurrentlySpeaking, isFalse);
     await tap(t, 'Nghe phát âm');
     await t.tap(find.byTooltip('Thẻ sau'));

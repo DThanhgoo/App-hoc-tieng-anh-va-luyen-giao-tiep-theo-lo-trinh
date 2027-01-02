@@ -183,6 +183,8 @@ class _FlashcardsState extends State<Flashcards> with WidgetsBindingObserver {
       if (widget.level?.trim().isNotEmpty ?? false) widget.level!.trim(),
     ].join(' • ');
     final isLastCard = index == widget.words.length - 1;
+    final isCompactWidth = MediaQuery.sizeOf(context).width < 360;
+    final nextCardLabel = isCompactWidth ? 'Tiếp theo' : 'Thẻ tiếp theo';
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -299,7 +301,7 @@ class _FlashcardsState extends State<Flashcards> with WidgetsBindingObserver {
                                   textAlign: TextAlign.center,
                                   style: theme.textTheme.headlineSmall
                                       ?.copyWith(
-                                        color: AppColors.onSecondaryContainer,
+                                        color: AppColors.primary,
                                         fontWeight: FontWeight.w700,
                                       ),
                                 ),
@@ -346,23 +348,39 @@ class _FlashcardsState extends State<Flashcards> with WidgetsBindingObserver {
                                         audioPlaying || speech.isSpeaking;
                                     final playbackActive =
                                         playing || audioStarting;
-                                    return OutlinedButton.icon(
-                                      onPressed: stopping
-                                          ? null
-                                          : playbackActive
-                                          ? () => stop()
-                                          : pronounce,
-                                      icon: Icon(
-                                        playbackActive
-                                            ? Icons.stop
-                                            : Icons.volume_up,
-                                      ),
-                                      label: Text(
-                                        playing
-                                            ? 'Dừng phát âm'
-                                            : audioStarting
-                                            ? 'Đang tải âm thanh'
-                                            : 'Nghe phát âm',
+                                    final label = playing
+                                        ? 'Dừng'
+                                        : audioStarting
+                                        ? 'Tải...'
+                                        : 'Nghe';
+                                    return Tooltip(
+                                      message: playing
+                                          ? 'Dừng phát âm'
+                                          : 'Nghe phát âm',
+                                      child: FilledButton.icon(
+                                        onPressed: stopping
+                                            ? null
+                                            : playbackActive
+                                            ? () => stop()
+                                            : pronounce,
+                                        icon: Icon(
+                                          playbackActive
+                                              ? Icons.stop
+                                              : Icons.volume_up,
+                                          size: 18,
+                                        ),
+                                        label: Text(label),
+                                        style: FilledButton.styleFrom(
+                                          minimumSize: const Size(0, 40),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 14,
+                                          ),
+                                          backgroundColor:
+                                              AppColors.primaryContainer,
+                                          foregroundColor: AppColors.primary,
+                                          shape: const StadiumBorder(),
+                                          textStyle: theme.textTheme.labelLarge,
+                                        ),
                                       ),
                                     );
                                   },
@@ -416,8 +434,12 @@ class _FlashcardsState extends State<Flashcards> with WidgetsBindingObserver {
                   label: const Text('Lật thẻ'),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                     backgroundColor: AppColors.primaryContainer,
                     foregroundColor: AppColors.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
               ),
@@ -425,18 +447,37 @@ class _FlashcardsState extends State<Flashcards> with WidgetsBindingObserver {
               Expanded(
                 child: Tooltip(
                   message: isLastCard ? 'Hoàn thành' : 'Thẻ sau',
-                  child: FilledButton.icon(
+                  child: FilledButton(
                     onPressed: stopping
                         ? null
                         : isLastCard
                         ? complete
                         : () => stop(1),
-                    icon: Icon(
-                      isLastCard ? Icons.check_rounded : Icons.arrow_forward,
-                    ),
-                    label: Text(isLastCard ? 'Hoàn thành' : 'Thẻ tiếp theo'),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            isLastCard ? 'Hoàn thành' : nextCardLabel,
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Icon(
+                          isLastCard
+                              ? Icons.check_rounded
+                              : Icons.arrow_forward,
+                        ),
+                      ],
                     ),
                   ),
                 ),

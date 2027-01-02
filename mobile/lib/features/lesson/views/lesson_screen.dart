@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:roadmap/core/routes/app_routes.dart';
+import 'package:roadmap/core/theme/app_theme.dart';
 import 'package:roadmap/core/widgets/primary_button.dart';
 import 'package:roadmap/features/roadmap/models/learning_models.dart';
 import 'package:roadmap/features/roadmap/views/learning_page.dart';
@@ -86,9 +87,15 @@ class LessonScreen extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       for (final (index, word) in lesson.words.indexed) ...[
-                        if (index > 0) const Divider(height: 1),
+                        if (index > 0)
+                          const Divider(
+                            height: 1,
+                            thickness: 0.5,
+                            color: AppColors.outline,
+                          ),
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           child: Column(
@@ -96,6 +103,7 @@ class LessonScreen extends StatelessWidget {
                             children: [
                               Text(
                                 word.word,
+                                textAlign: TextAlign.start,
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   color: theme.colorScheme.primary,
                                 ),
@@ -103,11 +111,13 @@ class LessonScreen extends StatelessWidget {
                               const SizedBox(height: 4),
                               Text(
                                 word.meaning,
+                                textAlign: TextAlign.start,
                                 style: theme.textTheme.bodyMedium,
                               ),
                               const SizedBox(height: 8),
                               Text(
                                 word.example,
+                                textAlign: TextAlign.start,
                                 style: theme.textTheme.bodySmall,
                               ),
                             ],
